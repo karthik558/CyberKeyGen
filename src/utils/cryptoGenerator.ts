@@ -1,6 +1,6 @@
 /**
  * CyberKeyGen Cryptographically Secure Random Number & Password Generator
- * 
+ *
  * Replaces all non-cryptographic Math.random() usage with crypto.getRandomValues().
  * Uses rejection sampling to eliminate modulo bias and Fisher-Yates for unbiased shuffling.
  */
@@ -77,73 +77,108 @@ export interface PasswordGenerationOptions {
   avoidRepeating?: boolean;
   requireAllTypes?: boolean;
   usePronounceable?: boolean;
+  startWithLetter?: boolean;
+  minDigits?: number;
+  minSymbols?: number;
+  allowedSymbols?: string;
 }
 
-/**
- * Generates a cryptographically secure random password meeting all requested constraints.
- */
-export function generateSecurePassword(options: PasswordGenerationOptions): string {
+export function validatePasswordOptions(options: PasswordGenerationOptions) {
   const {
-    length = 16,
+    length,
     includeLowercase = true,
     includeUppercase = true,
     includeNumbers = true,
     includeSymbols = true,
-    excludeAmbiguous = false,
-    avoidRepeating = false,
+    excludeAmbiguous,
+    avoidRepeating,
     requireAllTypes = true,
-    usePronounceable = false,
+    startWithLetter,
+    minDigits = 0,
+    minSymbols = 0,
+    allowedSymbols = "",
   } = options;
+  if (![minDigits, minSymbols].every((n) => Number.isInteger(n) && n >= 0 && n <= 128))
+    throw new RangeError("Minimums must be whole numbers from 0 to 128.");
+  if (options.usePronounceable && (startWithLetter || minDigits || minSymbols || allowedSymbols))
+    throw new RangeError("Clear site rules before using pronounceable passwords.");
+  if ([...allowedSymbols].some((c) => !CHARSETS.symbols.includes(c)))
+    throw new RangeError("Choose symbols from the list.");
+  if (startWithLetter && !includeUppercase && !includeLowercase)
+    throw new RangeError("Enable a letter type or turn off Start with a letter.");
+  if (minDigits && !includeNumbers) throw new RangeError("Enable Numbers or clear the digit minimum.");
+  if ((minSymbols || allowedSymbols) && !includeSymbols)
+    throw new RangeError("Enable Symbols or clear the symbol rules.");
 
-  if (usePronounceable) {
-    return generateSecurePronounceablePassword(length, includeUppercase, includeNumbers, includeSymbols);
+  const pools = [
+    { enabled: includeLowercase, chars: CHARSETS.lowercase, minimum: 0 },
+    { enabled: includeUppercase, chars: CHARSETS.uppercase, minimum: 0 },
+    { enabled: includeNumbers, chars: CHARSETS.numbers, minimum: minDigits },
+    { enabled: includeSymbols, chars: allowedSymbols || CHARSETS.symbols, minimum: minSymbols },
+  ]
+    .filter((pool) => pool.enabled)
+    .map(({ chars, minimum }) => ({
+      chars: [...new Set(chars)]
+        .filter((c) => !excludeAmbiguous || !CHARSETS.ambiguous.includes(c))
+        .join(""),
+      minimum: Math.max(minimum, requireAllTypes ? 1 : 0),
+    }));
+  if (pools.some((pool) => !pool.chars.length))
+    throw new RangeError(
+      "All allowed symbols are excluded. Choose other symbols or allow ambiguous characters.",
+    );
+  const fullPool = pools.map((pool) => pool.chars).join("");
+  if (fullPool.length < 2) throw new RangeError("Allow at least two different characters.");
+  if (pools.some((pool) => pool.minimum === length && pool.chars.length === 1))
+    throw new RangeError("These rules allow only one password. Add more symbols or lower the minimum.");
+  const required =
+    pools.reduce((sum, pool) => sum + pool.minimum, 0) + (startWithLetter && !requireAllTypes ? 1 : 0);
+  if (required > length) throw new RangeError(`These rules need at least ${required} characters.`);
+  if (avoidRepeating && length > fullPool.length)
+    throw new RangeError(
+      `Only ${fullPool.length} unique characters available. Shorten the password or allow repeats.`,
+    );
+  if (avoidRepeating && pools.some((pool) => pool.minimum > pool.chars.length))
+    throw new RangeError("Too few unique digits or symbols. Lower the minimum or allow repeats.");
+  return { pools, fullPool };
+}
+
+export function generateSecurePassword(options: PasswordGenerationOptions): string {
+  const length = Math.max(8, Math.min(128, options.length ?? 16));
+  const { pools, fullPool } = validatePasswordOptions({ ...options, length });
+  if (options.usePronounceable) {
+    return generateSecurePronounceablePassword(
+      length,
+      options.includeUppercase,
+      options.includeNumbers,
+      options.includeSymbols,
+    );
   }
 
-  // Build character pools
-  let lowerPool = includeLowercase ? CHARSETS.lowercase : "";
-  let upperPool = includeUppercase ? CHARSETS.uppercase : "";
-  let numberPool = includeNumbers ? CHARSETS.numbers : "";
-  let symbolPool = includeSymbols ? CHARSETS.symbols : "";
-
-  if (excludeAmbiguous) {
-    const ambigSet = new Set(CHARSETS.ambiguous);
-    lowerPool = lowerPool.split("").filter(c => !ambigSet.has(c)).join("");
-    upperPool = upperPool.split("").filter(c => !ambigSet.has(c)).join("");
-    numberPool = numberPool.split("").filter(c => !ambigSet.has(c)).join("");
-    symbolPool = symbolPool.split("").filter(c => !ambigSet.has(c)).join("");
+  const result: string[] = [];
+  function draw(chars: string, count: number) {
+    if (!count) return;
+    if (options.avoidRepeating) {
+      const available = [...chars].filter((c) => !result.includes(c));
+      result.push(...secureShuffle(available).slice(0, count));
+    } else {
+      for (let i = 0; i < count; i++) result.push(getSecureRandomItem(chars));
+    }
   }
 
-  const selectedPools: string[] = [];
-  if (lowerPool) selectedPools.push(lowerPool);
-  if (upperPool) selectedPools.push(upperPool);
-  if (numberPool) selectedPools.push(numberPool);
-  if (symbolPool) selectedPools.push(symbolPool);
-
-  if (selectedPools.length === 0) {
-    // Fallback safe alphanumeric if all turned off
-    lowerPool = CHARSETS.lowercase;
-    selectedPools.push(lowerPool);
+  for (const pool of pools) draw(pool.chars, pool.minimum);
+  if (options.startWithLetter && !result.some((c) => /[a-z]/i.test(c))) {
+    draw(fullPool.replace(/[^a-z]/gi, ""), 1);
   }
-
-  const fullPool = selectedPools.join("");
-  const targetLength = Math.max(8, Math.min(128, length));
-
-  if (avoidRepeating && targetLength > fullPool.length) {
-    throw new RangeError(`Only ${fullPool.length} unique characters available`);
+  draw(fullPool, length - result.length);
+  secureShuffle(result);
+  if (options.startWithLetter) {
+    // Move a randomly selected letter to the front without losing a required type.
+    const positions = result.flatMap((c, i) => (/[a-z]/i.test(c) ? [i] : []));
+    const index = getSecureRandomItem(positions);
+    [result[0], result[index]] = [result[index], result[0]];
   }
-  // Required pools are disjoint. Draw remaining unique characters without replacement.
-  const resultChars = requireAllTypes ? selectedPools.map(pool => getSecureRandomItem(pool)) : [];
-  if (avoidRepeating) {
-    const available = [...fullPool].filter(char => !resultChars.includes(char));
-    resultChars.push(...secureShuffle(available).slice(0, targetLength - resultChars.length));
-  } else {
-    while (resultChars.length < targetLength) resultChars.push(getSecureRandomItem(fullPool));
-  }
-
-  // Shuffle characters to remove any positional bias from required characters
-  secureShuffle(resultChars);
-
-  return resultChars.join("");
+  return result.join("");
 }
 
 /**
@@ -184,15 +219,55 @@ export function generateSecurePin(length: number, avoidRepeating: boolean = fals
 /**
  * Consonants and vowels for secure pronounceable password generation.
  */
-const CONSONANTS = ["b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p", "r", "s", "t", "v", "w", "y", "z"];
+const CONSONANTS = [
+  "b",
+  "c",
+  "d",
+  "f",
+  "g",
+  "h",
+  "j",
+  "k",
+  "l",
+  "m",
+  "n",
+  "p",
+  "r",
+  "s",
+  "t",
+  "v",
+  "w",
+  "y",
+  "z",
+];
 const VOWELS = ["a", "e", "i", "o", "u"];
-const CONSONANT_PAIRS = ["bl", "br", "ch", "cl", "cr", "dr", "fl", "fr", "gl", "gr", "pl", "pr", "sh", "sk", "sl", "sp", "st", "th", "tr"];
+const CONSONANT_PAIRS = [
+  "bl",
+  "br",
+  "ch",
+  "cl",
+  "cr",
+  "dr",
+  "fl",
+  "fr",
+  "gl",
+  "gr",
+  "pl",
+  "pr",
+  "sh",
+  "sk",
+  "sl",
+  "sp",
+  "st",
+  "th",
+  "tr",
+];
 
 export function generateSecurePronounceablePassword(
   length: number,
   includeUppercase: boolean = true,
   includeNumbers: boolean = true,
-  includeSymbols: boolean = true
+  includeSymbols: boolean = true,
 ): string {
   const targetLength = Math.max(8, Math.min(128, length));
   let pwd = "";
@@ -230,17 +305,39 @@ export function generateSecurePronounceablePassword(
  * Leet speak character mapping with cryptographically secure substitution rate.
  */
 const LEET_MAP: Record<string, string> = {
-  a: "@", b: "8", c: "(", d: "D", e: "3", f: "F", g: "6", h: "H",
-  i: "1", j: "J", k: "K", l: "L", m: "M", n: "N", o: "0", p: "P",
-  q: "Q", r: "R", s: "5", t: "7", u: "U", v: "V", w: "W", x: "X",
-  y: "Y", z: "Z",
+  a: "@",
+  b: "8",
+  c: "(",
+  d: "D",
+  e: "3",
+  f: "F",
+  g: "6",
+  h: "H",
+  i: "1",
+  j: "J",
+  k: "K",
+  l: "L",
+  m: "M",
+  n: "N",
+  o: "0",
+  p: "P",
+  q: "Q",
+  r: "R",
+  s: "5",
+  t: "7",
+  u: "U",
+  v: "V",
+  w: "W",
+  x: "X",
+  y: "Y",
+  z: "Z",
 };
 
 export function convertToSecureLeetSpeak(text: string): string {
   if (!text) return "";
   return text
     .split("")
-    .map(char => {
+    .map((char) => {
       // 70% conversion chance using cryptographic randomness
       if (getSecureRandomFloat() < 0.7) {
         const lower = char.toLowerCase();
@@ -258,7 +355,7 @@ export function createSecureMixedPassword(
   includeUppercase: boolean,
   includeNumbers: boolean,
   includeSymbols: boolean,
-  excludeAmbiguous: boolean
+  excludeAmbiguous: boolean,
 ): string {
   if (!baseText) return "";
   const leet = Array.from(convertToSecureLeetSpeak(baseText));

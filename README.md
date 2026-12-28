@@ -53,6 +53,8 @@ CyberKeyGen is a modern, secure password generator that helps you create strong,
     - Numbers (0-9)
     - Special characters (!@#$%^&*)
   - Exclude ambiguous characters
+  - Use **Site rules** in Random mode to require a leading letter, set minimum numbers of digits and symbols, and choose allowed punctuation. The same rules apply to Batch.
+  - Use **Presets** beside Customize to save and apply named settings for any mode. Names and settings stay in this browser until deleted or site data is cleared. Avoid sensitive preset names. Generated passwords and starting phrases are excluded.
 
 - 🔄 **Additional Features**
   - Tab-only history and saved passwords with type and category filters

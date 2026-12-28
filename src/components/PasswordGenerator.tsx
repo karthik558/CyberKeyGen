@@ -20,6 +20,15 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import SiteRules from "./SiteRules";
+import GeneratorPresets from "./GeneratorPresets";
+import {
+  defaults,
+  initialOptions,
+  ruleBitLimit,
+  type Mode,
+  type Settings,
+} from "@/utils/generatorSettings";
 import BatchGenerator from "./BatchGenerator";
 import { generatePassphrase, passphraseBits } from "@/utils/passphrase";
 import {
@@ -61,28 +70,17 @@ const groups = [
   ["includeNumbers", "Numbers", "0–9"],
   ["includeSymbols", "Symbols", "!@#"],
 ] as const;
-const defaults = {
-  length: 16,
-  separator: "-",
-  capitalize: false,
-  includeLowercase: true,
-  includeUppercase: true,
-  includeNumbers: true,
-  includeSymbols: true,
-  excludeAmbiguous: false,
-  requireAllTypes: true,
-  avoidRepeating: false,
-  usePronounceable: false,
-};
-type Mode = (typeof modes)[number][0];
-
-function entry(password: string, type: Mode, category: string, bits?: number): Entry {
+function entry(password: string, type: Mode, category: string, settings?: Settings): Entry {
   return {
     password,
     type,
     category: category || "uncategorized",
     timestamp: new Date(),
-    strength: analyzePasswordStrength(password, bits).strength,
+    strength: analyzePasswordStrength(
+      password,
+      type === "passphrase" && settings ? passphraseBits(settings.length) : undefined,
+      type === "random" && settings ? ruleBitLimit(settings) : undefined,
+    ).strength,
   };
 }
 
@@ -102,13 +100,6 @@ function generate(mode: Mode, options: typeof defaults, phrase: string) {
     );
   return generateSecurePassword(options);
 }
-
-const initialOptions = {
-  random: defaults,
-  leet: defaults,
-  pin: { ...defaults, length: 6 },
-  passphrase: { ...defaults, length: 6 },
-};
 
 export default function PasswordGenerator() {
   const [mode, setMode] = useState<Mode>("random");
@@ -149,21 +140,12 @@ export default function PasswordGenerator() {
   function refresh(nextMode = mode, next = options[nextMode], input = phrase, record = true) {
     setError("");
     try {
-      const result = entry(
-        generate(nextMode, next, input),
-        nextMode,
-        category,
-        nextMode === "passphrase" ? passphraseBits(next.length) : undefined,
-      );
+      const result = entry(generate(nextMode, next, input), nextMode, category, next);
       setCurrent(result);
       if (record && recordHistory) remember(result);
     } catch (err) {
       setCurrent(entry("", nextMode, category));
-      setError(
-        err instanceof RangeError
-          ? err.message + ". Shorten the password or allow repeats."
-          : "Generation failed. Try again.",
-      );
+      setError(err instanceof RangeError ? err.message : "Generation failed. Try again.");
     }
   }
 
@@ -175,6 +157,13 @@ export default function PasswordGenerator() {
     }
     if (pin && next.avoidRepeating && next.length > 10) {
       toast.error("Choose 10 digits or fewer for a PIN without repeats.");
+      return;
+    }
+    if (
+      next.usePronounceable &&
+      (next.startWithLetter || next.minDigits || next.minSymbols || next.allowedSymbols)
+    ) {
+      toast.error("Clear site rules before turning on pronounceable passwords.");
       return;
     }
     setOptions({ ...options, [mode]: next });
@@ -314,7 +303,7 @@ export default function PasswordGenerator() {
             copy={copy}
             visible={visible}
             saved={favorites.map((item) => item.password)}
-            save={(value) => save(entry(value, "random", category))}
+            save={(value) => save(entry(value, "random", category, options.random))}
           />
         </div>
         <section className="workspace" aria-label="Generator">
@@ -394,7 +383,9 @@ export default function PasswordGenerator() {
                 aria-live="off"
               >
                 {!password ? (
-                  <small>{error || (text ? "Enter text to generate" : "Generate a new " + label)}</small>
+                  <small role={error ? "alert" : undefined}>
+                    {error || (text ? "Enter text to generate" : "Generate a new " + label)}
+                  </small>
                 ) : !visible ? (
                   "•".repeat([...password].length)
                 ) : (
@@ -433,6 +424,7 @@ export default function PasswordGenerator() {
               <PasswordStrengthAnalyzer
                 password={password}
                 generatedBits={words ? passphraseBits(length) : undefined}
+                bitLimit={password && mode === "random" ? ruleBitLimit(settings) : undefined}
               />
               <PasswordQRCode password={password} />
               <PasswordExpiryTimer
@@ -462,6 +454,16 @@ export default function PasswordGenerator() {
           <div className="custom">
             <div className="settings-head">
               <h2>Customize</h2>
+              <GeneratorPresets
+                mode={mode}
+                settings={settings}
+                onApply={(preset) => {
+                  setMode(preset.mode);
+                  setPhrase("");
+                  setOptions((prev) => ({ ...prev, [preset.mode]: preset.settings }));
+                  refresh(preset.mode, preset.settings, "");
+                }}
+              />
               <button
                 onClick={() => {
                   setPhrase("");
@@ -573,6 +575,9 @@ export default function PasswordGenerator() {
                 </div>
               )}
             </div>
+            {mode === "random" && !settings.usePronounceable && (
+              <SiteRules settings={settings} apply={update} />
+            )}
             <div className="extras">
               {!pin && !words && (
                 <details key={mode}>

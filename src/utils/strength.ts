@@ -49,7 +49,7 @@ function hasCommonDictionaryPatterns(pwd: string): boolean {
   return COMMON_TOKENS.some(token => lower.includes(token));
 }
 
-export function analyzePasswordStrength(password: string, generatedBits?: number) {
+export function analyzePasswordStrength(password: string, generatedBits?: number, bitLimit = Infinity) {
   if (!password) {
     return {
       entropyBits: 0,
@@ -102,7 +102,7 @@ export function analyzePasswordStrength(password: string, generatedBits?: number
     penalty += Math.round((password.length - uniqueCount) * 1.5);
   }
 
-  const entropyBits = generatedBits ?? Math.max(1, Math.round(rawEntropy - penalty));
+  const entropyBits = generatedBits ?? Math.min(bitLimit, Math.max(1, Math.round(rawEntropy - penalty)));
 
   // Determine strength
   let strength: "weak" | "moderate" | "strong" | "very-strong";

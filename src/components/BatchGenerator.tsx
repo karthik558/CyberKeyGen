@@ -32,9 +32,13 @@ export default function BatchGenerator({ options, copy, save, saved, visible }: 
       for (let i = 0; i < size * 3 && batch.size < size; i++) batch.add(generateSecurePassword(options));
       if (batch.size < size) throw new Error();
       setValues([...batch]);
-    } catch {
+    } catch (err) {
       setValues([]);
-      setError("Adjust your Random settings to allow more combinations, then try again.");
+      setError(
+        err instanceof RangeError
+          ? err.message
+          : "Adjust your Random settings to allow more combinations, then try again.",
+      );
     }
   }
 

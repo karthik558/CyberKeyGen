@@ -13,13 +13,14 @@ import { ActivityIcon, CheckIcon, XIcon } from "lucide-react";
 interface PasswordStrengthAnalyzerProps {
   password: string;
   generatedBits?: number;
+  bitLimit?: number;
 }
 
 import { analyzePasswordStrength } from "@/utils/strength";
 
-const PasswordStrengthAnalyzer: React.FC<PasswordStrengthAnalyzerProps> = ({ password, generatedBits }) => {
+const PasswordStrengthAnalyzer: React.FC<PasswordStrengthAnalyzerProps> = ({ password, generatedBits, bitLimit }) => {
   const checklistHeadingId = useId();
-  const analysis = analyzePasswordStrength(password, generatedBits);
+  const analysis = analyzePasswordStrength(password, generatedBits, bitLimit);
 
   const getPasswordStrengthColor = () => {
     switch (analysis.strength) {

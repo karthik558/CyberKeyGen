@@ -67,3 +67,72 @@ test("passphrase estimates use word choice independent of formatting", () => {
   assert.equal(passphraseBits(6), 66);
   assert.equal(analyzePasswordStrength(phrase, passphraseBits(6)).entropyBits, 66);
 });
+
+import { defaults, parsePreset, initialOptions, ruleBitLimit } from "../src/utils/generatorSettings.ts";
+
+test("custom rules work with required types, unique characters and leading letters", () => {
+  for (const requireAllTypes of [true, false]) {
+    for (const avoidRepeating of [true, false]) {
+      for (let i = 0; i < 40; i++) {
+        const value = generateSecurePassword({
+          length: 10,
+          startWithLetter: true,
+          minDigits: 4,
+          minSymbols: 3,
+          allowedSymbols: "@!#@~",
+          excludeAmbiguous: true,
+          requireAllTypes,
+          avoidRepeating,
+        });
+        assert.equal(value.length, 10);
+        assert.match(value, /^[A-Za-z][A-Za-z2-9@!#]+$/);
+        assert.ok(value.match(/\d/g).length >= 4);
+        assert.ok(value.match(/[@!#]/g).length >= 3);
+        if (avoidRepeating) assert.equal(new Set(value).size, 10);
+        if (requireAllTypes) {
+          assert.match(value, /[a-z]/);
+          assert.match(value, /[A-Z]/);
+        }
+      }
+    }
+  }
+});
+
+test("impossible combinations fail without silently dropping requirements", () => {
+  for (const patch of [
+    { minDigits: 7, minSymbols: 1 },
+    { minDigits: -1 },
+    { minSymbols: 1.5 },
+    { includeNumbers: false, minDigits: 1 },
+    { allowedSymbols: "!!!", minSymbols: 2, avoidRepeating: true },
+    { startWithLetter: true, includeUppercase: false, includeLowercase: false },
+    { allowedSymbols: "|", excludeAmbiguous: true },
+    { allowedSymbols: "ab" },
+    { minDigits: 2, usePronounceable: true },
+    { requireAllTypes: false, minSymbols: 8, startWithLetter: true },
+  ])
+    assert.throws(() => generateSecurePassword({ length: 8, ...patch }), RangeError);
+});
+
+test("presets retain only the mode, name and supported settings", () => {
+  for (const [mode, settings] of Object.entries(initialOptions)) {
+    const candidate = {
+      name: "  Office ",
+      mode,
+      settings: { ...settings, password: "private", phrase: "private" },
+      secret: "private",
+    };
+    assert.deepEqual(parsePreset(candidate), { name: "Office", mode, settings });
+  }
+  for (const mode of ["pin", "random", "leet", "passphrase", "constructor", "other"]) {
+    assert.equal(parsePreset({ mode, name: "Invalid", settings: { ...defaults, length: 999 } }), null);
+  }
+});
+
+test("restricting a password to two symbols caps the strength estimate", () => {
+  const settings = { ...defaults, requireAllTypes: false, minSymbols: 16, allowedSymbols: "!@" };
+  assert.equal(ruleBitLimit(settings), 16);
+  const pwd = generateSecurePassword(settings);
+  assert.equal(analyzePasswordStrength(pwd, undefined, ruleBitLimit(settings)).strength, "weak");
+  assert.throws(() => generateSecurePassword({ ...settings, allowedSymbols: "!" }), RangeError);
+});
