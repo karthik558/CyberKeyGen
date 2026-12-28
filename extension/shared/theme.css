@@ -28,8 +28,8 @@
   --input: 0 0% 88%;
   --ring: 0 0% 0%;
 
-  --radius: 0.5rem;
-  --radius-lg: 12px;
+  --preview: #111;
+  --radius-lg: 4px;
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --primary-hover: 0 0% 15%;
@@ -37,6 +37,7 @@
 }
 
 .dark {
+  --preview: #1b1b1b;
   --primary-hover: 0 0% 88%;
   --background: 0 0% 5%;
   --foreground: 0 0% 100%;
@@ -67,4 +68,93 @@
   --ring: 0 0% 100%;
 
   --glow-color: transparent;
+}
+
+:root, .dark {
+  --ink: hsl(var(--foreground));
+  --sub: hsl(var(--muted-foreground));
+  --line: 1px solid hsl(var(--border));
+  --paper: hsl(var(--card));
+  --wash: hsl(var(--secondary));
+  --solid: hsl(var(--primary));
+  --reverse: hsl(var(--primary-foreground));
+  --radius: 3px;
+}
+
+/* One set of controls for the web app, toolbar and extension settings. */
+.nav-label, .count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.count {
+  flex: none;
+  min-width: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  background: var(--wash);
+  color: var(--ink);
+  border-radius: 2px;
+  font: 600 11px/20px var(--font-family);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+/* Reserve a fixed arrow gutter even when the browser uses its native menu. */
+.select-field {
+  position: relative;
+  min-width: 0;
+}
+.select-field::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 15px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid var(--sub);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.select-field:has(select:open)::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+.select-field select {
+  display: block;
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding-block: 0;
+  padding-inline: 12px 38px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+@supports (appearance: base-select) {
+  .select-field select, .select-field select::picker(select) { appearance: base-select; }
+  .select-field select { display: flex; align-items: center; }
+  .select-field select::picker(select) {
+    max-width: calc(100vw - 32px);
+    background: var(--paper);
+    color: var(--ink);
+    border: var(--line);
+    border-radius: var(--radius);
+    margin-block: 4px;
+    padding: 4px;
+    box-shadow: 0 4px 14px #0001;
+  }
+  .select-field select::picker-icon { display: none; }
+  select option { padding: 9px; min-height: 38px; white-space: normal; overflow-wrap: anywhere; }
+  select option:is(:hover,:focus) { background: var(--wash); color: var(--ink); }
+  .select-field option:focus-visible { outline: 1px solid currentColor; outline-offset: -3px; }
+  select option:checked { background: var(--solid); color: var(--reverse); }
 }

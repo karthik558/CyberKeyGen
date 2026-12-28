@@ -128,39 +128,16 @@ export function generateSecurePassword(options: PasswordGenerationOptions): stri
   const fullPool = selectedPools.join("");
   const targetLength = Math.max(8, Math.min(128, length));
 
-  // Determine effective length when avoidRepeating is active to prevent impossible states
-  const effectiveLength = avoidRepeating ? Math.min(targetLength, fullPool.length) : targetLength;
-  const resultChars: string[] = [];
-  const usedChars = new Set<string>();
-
-  // Ensure at least one character from each selected pool
-  if (requireAllTypes && selectedPools.length > 0) {
-    for (const pool of selectedPools) {
-      if (resultChars.length < effectiveLength) {
-        let picked: string;
-        let attempts = 0;
-        do {
-          picked = getSecureRandomItem(pool);
-          attempts++;
-        } while (avoidRepeating && usedChars.has(picked) && attempts < 50);
-
-        resultChars.push(picked);
-        if (avoidRepeating) usedChars.add(picked);
-      }
-    }
+  if (avoidRepeating && targetLength > fullPool.length) {
+    throw new RangeError(`Only ${fullPool.length} unique characters available`);
   }
-
-  // Fill remaining slots
-  while (resultChars.length < effectiveLength) {
-    let picked: string;
-    let attempts = 0;
-    do {
-      picked = getSecureRandomItem(fullPool);
-      attempts++;
-    } while (avoidRepeating && usedChars.has(picked) && attempts < 50);
-
-    resultChars.push(picked);
-    if (avoidRepeating) usedChars.add(picked);
+  // Required pools are disjoint. Draw remaining unique characters without replacement.
+  const resultChars = requireAllTypes ? selectedPools.map(pool => getSecureRandomItem(pool)) : [];
+  if (avoidRepeating) {
+    const available = [...fullPool].filter(char => !resultChars.includes(char));
+    resultChars.push(...secureShuffle(available).slice(0, targetLength - resultChars.length));
+  } else {
+    while (resultChars.length < targetLength) resultChars.push(getSecureRandomItem(fullPool));
   }
 
   // Shuffle characters to remove any positional bias from required characters
@@ -230,18 +207,19 @@ export function generateSecurePronounceablePassword(
 
   const chars = pwd.slice(0, targetLength).split("");
 
+  const positions = secureShuffle(chars.map((_, i) => i));
   if (includeUppercase && chars.length > 0) {
-    const pos = getSecureRandomInt(chars.length);
+    const pos = positions.pop()!;
     chars[pos] = chars[pos].toUpperCase();
   }
 
   if (includeNumbers && chars.length > 1) {
-    const pos = getSecureRandomInt(chars.length);
+    const pos = positions.pop()!;
     chars[pos] = getSecureRandomItem(CHARSETS.numbers);
   }
 
   if (includeSymbols && chars.length > 2) {
-    const pos = getSecureRandomInt(chars.length);
+    const pos = positions.pop()!;
     chars[pos] = getSecureRandomItem(CHARSETS.symbols);
   }
 
@@ -283,9 +261,9 @@ export function createSecureMixedPassword(
   excludeAmbiguous: boolean
 ): string {
   if (!baseText) return "";
-  const leet = convertToSecureLeetSpeak(baseText);
+  const leet = Array.from(convertToSecureLeetSpeak(baseText));
   if (leet.length >= length) {
-    return leet.slice(0, length);
+    return leet.slice(0, length).join("");
   }
 
   const remaining = length - leet.length;
@@ -300,5 +278,5 @@ export function createSecureMixedPassword(
     requireAllTypes: false,
   });
 
-  return leet + extra;
+  return leet.join("") + extra.slice(0, remaining);
 }

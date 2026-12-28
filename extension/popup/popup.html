@@ -1,425 +1,639 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CyberKeyGen | Password Generator</title>
-  <link rel="stylesheet" href="../shared/theme.css" />
-  <link rel="stylesheet" href="popup.css" />
-  <link rel="icon" href="../icons/favicon.png" type="image/png" />
-</head>
-<body class="dark">
-  <div class="container">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="brand">
-        <div class="eyebrow">
-          <img src="../icons/icon-48.png" id="headerIcon" data-dark-icon="../icons/icon-48.png" data-light-icon="../icons/icon-48-dark.png" alt="CyberKeyGen" class="brand-logo" width="16" height="16" />
-          <span class="brand-name">CyberKeyGen</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberKeyGen | Password Generator</title>
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <link rel="stylesheet" href="../shared/extension.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="icon" href="../icons/favicon.png" type="image/png" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="eyebrow">
+            <img
+              src="../icons/icon-48-dark.png"
+              id="headerIcon"
+              data-dark-icon="../icons/icon-48.png"
+              data-light-icon="../icons/icon-48-dark.png"
+              alt=""
+              class="brand-logo"
+              width="16"
+              height="16"
+            />
+            <span class="brand-name">CyberKeyGen</span>
+          </div>
         </div>
-      </div>
-      <div class="header-actions">
-        <a href="https://password.karthiklal.in/" id="webLink" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="Open web app" title="Open Web App (password.karthiklal.in)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-        </a>
-        <button id="openOptions" class="icon-btn" aria-label="Settings" title="Extension Settings">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-        <button id="themeToggle" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">
-          <svg id="darkIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-          <svg id="lightIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- Segmented Tabs -->
-    <div class="segmented-tabs-list" role="tablist" aria-label="Password type">
-      <button class="tab-button active" id="tab-random" data-tab="random" role="tab" aria-controls="random" tabindex="0" aria-selected="true">Random</button>
-      <button class="tab-button" id="tab-pattern" data-tab="pattern" role="tab" aria-controls="pattern" tabindex="-1" aria-selected="false">From text</button>
-      <button class="tab-button" id="tab-pin" data-tab="pin" role="tab" aria-controls="pin" tabindex="-1" aria-selected="false">PIN</button>
-    </div>
-
-    <!-- Tab 1: Random Password -->
-    <div id="random" class="tab-content active" role="tabpanel" aria-labelledby="tab-random">
-      <!-- Premium Password Display Card -->
-      <div class="premium-display-card">
-        <div class="display-card-header">
-          <span class="display-card-label">YOUR PASSWORD</span>
-          <button id="toggleVisibility" class="icon-btn-ghost" aria-label="Toggle password visibility" title="Toggle visibility">
-            <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
+        <div class="header-actions">
+          <a
+            href="https://password.karthiklal.in/"
+            id="webLink"
+            class="icon-btn"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open web app"
+            title="Open Web App (password.karthiklal.in)"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
             </svg>
-            <svg id="eyeOffIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
+          </a>
+          <button id="openOptions" class="icon-btn" aria-label="Settings" title="Extension Settings">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="3"></circle>
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+              ></path>
+            </svg>
+          </button>
+          <button id="themeToggle" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">
+            <svg
+              id="darkIcon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <svg
+              id="lightIcon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
             </svg>
           </button>
         </div>
-        <div class="password-field-wrap">
-          <input type="text" id="passwordOutput" class="password-value-input" aria-label="Generated password" readonly spellcheck="false" autocomplete="off" />
-        </div>
-        <p class="display-card-hint" id="passwordHint">16 characters · Generated in your browser</p>
+      </header>
+
+      <!-- Segmented Tabs -->
+      <div class="segmented-tabs-list" role="tablist" aria-label="Password type">
+        <button
+          class="tab-button active"
+          id="tab-random"
+          data-tab="random"
+          role="tab"
+          aria-controls="random"
+          tabindex="0"
+          aria-selected="true"
+        >
+          Random
+        </button>
+        <button
+          class="tab-button"
+          id="tab-pattern"
+          data-tab="pattern"
+          role="tab"
+          aria-controls="pattern"
+          tabindex="-1"
+          aria-selected="false"
+        >
+          From text
+        </button>
+        <button
+          class="tab-button"
+          id="tab-pin"
+          data-tab="pin"
+          role="tab"
+          aria-controls="pin"
+          tabindex="-1"
+          aria-selected="false"
+        >
+          PIN
+        </button>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="action-buttons">
-        <button id="generatePassword" class="btn btn-primary" title="Generate new password">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 4v6h-6"></path>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-          </svg>
-          <span>Generate</span>
-        </button>
-        <button id="copyPassword" class="btn btn-outline" aria-label="Copy password" title="Copy to clipboard">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="btn-text">Copy</span>
-        </button>
-        <button id="fillPassword" class="btn btn-outline" aria-label="Fill password in form" title="Auto-fill password in webpage">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 11 12 14 22 4"></polyline>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-          </svg>
-          <span class="btn-text">Fill</span>
-        </button>
-      </div>
-
-      <!-- Strength Meter -->
-      <div class="strength-meter">
-        <div class="strength-header">
-          <span class="strength-header-text">Password strength</span>
-          <span class="strength-value">Strong</span>
-        </div>
-        <div class="strength-bar-bg" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="strength-bar"></div>
-        </div>
-      </div>
-
-      <!-- Settings / Customization Card -->
-      <details class="customize-card">
-        <summary class="customize-header">
-          <span class="customize-title">Customize password</span>
-          <span class="customize-subtitle">Set your preferences, then generate.</span>
-        </summary>
-        <div class="customize-content">
-
-        <!-- Website-Style Preset Dropdown -->
-        <div class="setting-block">
-          <label id="presetSelectLabel" class="setting-title">Character Preset</label>
-          <div class="custom-select-wrapper" id="presetSelectWrapper">
-            <select id="presetSelect" class="hidden-select" tabindex="-1" aria-hidden="true">
-              <option value="all">All Characters (Standard)</option>
-              <option value="alphanumeric">Letters & Numbers</option>
-              <option value="letters">Letters Only</option>
-              <option value="numbers">Numbers Only</option>
-              <option value="pronounceable">Easy to Pronounce</option>
-              <option value="custom">Custom</option>
-            </select>
-            <button type="button" class="custom-select-trigger" id="presetSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
-              <span class="custom-select-value" id="presetSelectValue">All Characters (Standard)</span>
-              <svg class="custom-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6"></path>
+      <!-- Tab 1: Random Password -->
+      <div id="random" class="tab-content active" role="tabpanel" aria-labelledby="tab-random">
+        <!-- Premium Password Display Card -->
+        <div class="premium-display-card">
+          <div class="display-card-header">
+            <div class="strength-meter">
+              <div class="strength-header">
+                <span class="strength-value">Strong</span>
+              </div>
+              <div
+                class="strength-bar-bg"
+                role="progressbar"
+                aria-label="Password strength"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div class="strength-bar"><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <span class="display-card-hint" id="passwordHint">16 characters</span>
+            <button
+              id="toggleVisibility"
+              class="icon-btn-ghost"
+              aria-label="Toggle password visibility"
+              title="Toggle visibility"
+            >
+              <svg
+                id="eyeIcon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg
+                id="eyeOffIcon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="display: none"
+              >
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                ></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
               </svg>
             </button>
-            <div class="custom-select-dropdown" id="presetSelectDropdown" role="listbox">
-              <div class="custom-select-option selected" data-value="all" role="option" aria-selected="true">
-                <span>All Characters (Standard)</span>
-                <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <div class="custom-select-option" data-value="alphanumeric" role="option" aria-selected="false">
-                <span>Letters & Numbers</span>
-                <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <div class="custom-select-option" data-value="letters" role="option" aria-selected="false">
-                <span>Letters Only</span>
-                <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <div class="custom-select-option" data-value="numbers" role="option" aria-selected="false">
-                <span>Numbers Only</span>
-                <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <div class="custom-select-option" data-value="pronounceable" role="option" aria-selected="false">
-                <span>Easy to Pronounce</span>
-                <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <div class="custom-select-option" data-value="custom" role="option" aria-selected="false">
-                <span>Custom</span>
-                <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-            </div>
+          </div>
+          <div class="password-field-wrap">
+            <input
+              type="text"
+              id="passwordOutput"
+              class="password-value-input"
+              aria-label="Generated password"
+              readonly
+              spellcheck="false"
+              autocomplete="off"
+            />
           </div>
         </div>
 
-        <!-- Password Length Slider with Website-Style Direct Number Input -->
-        <div class="setting-block">
-          <div class="slider-header">
-            <label for="passwordLength" class="setting-title">Password Length</label>
-            <div class="length-input-container">
-              <input type="number" id="lengthInput" class="website-input length-entry-field" min="8" max="128" value="16" aria-label="Enter password length" />
-              <span class="badge-mono" id="lengthValue" style="display: none;">16</span>
-            </div>
-          </div>
-          <div class="slider-container">
-            <input type="range" id="passwordLength" min="8" max="128" value="16" />
-          </div>
-          <div class="quick-lengths" aria-label="Quick password lengths">
-            <button type="button" class="quick-len-btn" data-len="12">12</button>
-            <button type="button" class="quick-len-btn active" data-len="16">16</button>
-            <button type="button" class="quick-len-btn" data-len="24">24</button>
-            <button type="button" class="quick-len-btn" data-len="32">32</button>
-          </div>
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button id="generatePassword" class="btn btn-primary" title="Generate new password">
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M23 4v6h-6"></path>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>Generate</span>
+          </button>
+          <button
+            id="copyPassword"
+            class="btn btn-outline"
+            aria-label="Copy password"
+            title="Copy to clipboard"
+          >
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span class="btn-text">Copy</span>
+          </button>
+          <button
+            id="fillPassword"
+            class="btn btn-outline"
+            aria-label="Fill password in form"
+            title="Auto-fill password in webpage"
+          >
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span class="btn-text">Fill</span>
+          </button>
         </div>
 
-        <div class="section-divider"></div>
-
-        <!-- Character Types & Options -->
-        <div class="toggles-list">
-          <div class="switch-row">
-            <div class="switch-label-group">
-              <label for="includeLowercase" class="switch-title">Lowercase</label>
-              <span class="switch-desc">a-z (Include lowercase letters)</span>
-            </div>
-            <label class="switch-wrapper" for="includeLowercase">
-              <input type="checkbox" id="includeLowercase" class="switch-input" checked />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
-          </div>
-
-          <div class="switch-row">
-            <div class="switch-label-group">
-              <label for="includeUppercase" class="switch-title">Uppercase</label>
-              <span class="switch-desc">A-Z (Include uppercase letters)</span>
-            </div>
-            <label class="switch-wrapper" for="includeUppercase">
-              <input type="checkbox" id="includeUppercase" class="switch-input" checked />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
-          </div>
-
-          <div class="switch-row">
-            <div class="switch-label-group">
-              <label for="includeNumbers" class="switch-title">Numbers</label>
-              <span class="switch-desc">0-9 (Include numeric digits)</span>
-            </div>
-            <label class="switch-wrapper" for="includeNumbers">
-              <input type="checkbox" id="includeNumbers" class="switch-input" checked />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
-          </div>
-
-          <div class="switch-row">
-            <div class="switch-label-group">
-              <label for="includeSymbols" class="switch-title">Symbols</label>
-              <span class="switch-desc">!@#$%^&* (Include special characters)</span>
-            </div>
-            <label class="switch-wrapper" for="includeSymbols">
-              <input type="checkbox" id="includeSymbols" class="switch-input" checked />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
-          </div>
-
-          <div class="switch-row">
-            <div class="switch-label-group">
-              <label for="excludeAmbiguous" class="switch-title">Exclude Ambiguous</label>
-              <span class="switch-desc">Remove similar characters (iIl1Lo0O)</span>
-            </div>
-            <label class="switch-wrapper" for="excludeAmbiguous">
-              <input type="checkbox" id="excludeAmbiguous" class="switch-input" />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
-          </div>
-
-          <div class="switch-row">
-            <div class="switch-label-group">
-              <label for="avoidRepeating" class="switch-title">Avoid Repeating</label>
-              <span class="switch-desc">Prevent repeated characters in sequence</span>
-            </div>
-            <label class="switch-wrapper" for="avoidRepeating">
-              <input type="checkbox" id="avoidRepeating" class="switch-input" />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
-          </div>
-
-          <div class="switch-row">
-            <div class="switch-label-group">
-              <label for="pronounceable" class="switch-title">Pronounceable</label>
-              <span class="switch-desc">Generate easy-to-pronounce passwords</span>
-            </div>
-            <label class="switch-wrapper" for="pronounceable">
-              <input type="checkbox" id="pronounceable" class="switch-input" />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
-          </div>
-        </div>
-        </div>
-      </details>
-    </div>
-
-    <!-- Tab 2: Pattern (From text) -->
-    <div id="pattern" class="tab-content" role="tabpanel" aria-labelledby="tab-pattern">
-      <div class="input-card">
-        <label for="baseText" class="setting-title">Your starting word or phrase</label>
-        <input type="text" id="baseText" class="website-input text-input" placeholder="e.g. a quiet morning" />
-        <p class="input-subtext">We'll mix your text with random characters.</p>
-      </div>
-
-      <div class="premium-display-card">
-        <div class="display-card-header">
-          <span class="display-card-label">CONVERTED PASSWORD</span>
-        </div>
-        <div class="password-field-wrap">
-          <input type="text" id="leetOutput" aria-label="Converted password" class="password-value-input" readonly placeholder="Enter text above to convert" />
-        </div>
-      </div>
-
-      <div class="action-buttons">
-        <button id="generateLeet" class="btn btn-primary">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 4v6h-6"></path>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-          </svg>
-          <span>Convert</span>
-        </button>
-        <button id="copyLeet" class="btn btn-outline" aria-label="Copy text">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="btn-text">Copy</span>
-        </button>
-        <button id="fillLeet" class="btn btn-outline" aria-label="Fill in form" title="Auto-fill in webpage">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 11 12 14 22 4"></polyline>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-          </svg>
-          <span class="btn-text">Fill</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Tab 3: PIN Generator -->
-    <div id="pin" class="tab-content" role="tabpanel" aria-labelledby="tab-pin">
-      <!-- Premium PIN Display Card -->
-      <div class="premium-display-card">
-        <div class="display-card-header">
-          <span class="display-card-label">YOUR PIN</span>
-        </div>
-        <div class="password-field-wrap">
-          <input type="text" id="pinOutput" aria-label="Generated PIN" class="password-value-input pin-value-input" readonly spellcheck="false" autocomplete="off" />
-        </div>
-        <p class="display-card-hint" id="pinHint">6 digits · Generated in your browser</p>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="action-buttons">
-        <button id="generatePin" class="btn btn-primary" title="Generate PIN">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 4v6h-6"></path>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-          </svg>
-          <span>Generate</span>
-        </button>
-        <button id="copyPin" class="btn btn-outline" aria-label="Copy PIN" title="Copy to clipboard">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="btn-text">Copy</span>
-        </button>
-        <button id="fillPin" class="btn btn-outline" aria-label="Fill PIN in form" title="Auto-fill PIN in webpage">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 11 12 14 22 4"></polyline>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-          </svg>
-          <span class="btn-text">Fill</span>
-        </button>
-      </div>
-
-      <!-- PIN Settings Card -->
-      <details class="customize-card">
-        <summary class="customize-header">
-          <span class="customize-title">Customize PIN</span>
-          <span class="customize-subtitle">Set your preferences, then generate.</span>
-        </summary>
+        <!-- Strength Meter -->
         <div class="customize-content">
-        <div class="setting-block">
-          <div class="slider-header">
-            <label for="pinLength" class="setting-title">PIN Length</label>
-            <div class="length-input-container">
-              <input type="number" id="pinLengthInput" class="website-input length-entry-field" min="4" max="12" value="6" aria-label="Enter PIN length" />
-              <span class="badge-mono" id="pinLengthValue" style="display: none;">6</span>
+          <!-- Website-Style Preset Dropdown -->
+          <div class="setting-block">
+            <label for="presetSelect" class="setting-title">Character preset</label>
+            <div class="select-field">
+              <select id="presetSelect">
+                <option value="all">All characters</option>
+                <option value="alphanumeric">Letters & Numbers</option>
+                <option value="letters">Letters Only</option>
+                <option value="numbers">Numbers Only</option>
+                <option value="pronounceable">Easy to Pronounce</option>
+                <option value="custom">Custom</option>
+              </select>
             </div>
           </div>
-          <div class="slider-container">
-            <input type="range" id="pinLength" min="4" max="12" value="6" />
+
+          <!-- Password Length Slider with Website-Style Direct Number Input -->
+          <div class="setting-block">
+            <div class="slider-header">
+              <label for="passwordLength" class="setting-title">Password length</label>
+              <div class="length-input-container">
+                <input
+                  type="number"
+                  id="lengthInput"
+                  class="website-input length-entry-field"
+                  min="8"
+                  max="128"
+                  value="16"
+                  aria-label="Enter password length"
+                />
+                <span class="badge-mono" id="lengthValue" style="display: none">16</span>
+              </div>
+            </div>
+            <div class="slider-container">
+              <input type="range" id="passwordLength" min="8" max="128" value="16" />
+            </div>
+            <div class="quick-lengths" aria-label="Quick password lengths">
+              <button type="button" class="quick-len-btn" data-len="12">12</button>
+              <button type="button" class="quick-len-btn active" data-len="16">16</button>
+              <button type="button" class="quick-len-btn" data-len="24">24</button>
+              <button type="button" class="quick-len-btn" data-len="32">32</button>
+              <button type="button" class="quick-len-btn" data-len="64">64</button>
+            </div>
           </div>
-          <div class="quick-lengths" aria-label="Quick PIN lengths">
-            <button type="button" class="quick-pin-len-btn" data-len="4">4</button>
-            <button type="button" class="quick-pin-len-btn active" data-len="6">6</button>
-            <button type="button" class="quick-pin-len-btn" data-len="8">8</button>
+
+          <!-- Character Types & Options -->
+          <div class="toggles-list">
+            <div class="switch-row">
+              <div class="switch-label-group">
+                <label for="includeLowercase" class="switch-title">Lowercase</label>
+              </div>
+              <label class="switch-wrapper" for="includeLowercase">
+                <input type="checkbox" id="includeLowercase" class="switch-input" checked />
+              </label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-label-group">
+                <label for="includeUppercase" class="switch-title">Uppercase</label>
+              </div>
+              <label class="switch-wrapper" for="includeUppercase">
+                <input type="checkbox" id="includeUppercase" class="switch-input" checked />
+              </label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-label-group">
+                <label for="includeNumbers" class="switch-title">Numbers</label>
+              </div>
+              <label class="switch-wrapper" for="includeNumbers">
+                <input type="checkbox" id="includeNumbers" class="switch-input" checked />
+              </label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-label-group">
+                <label for="includeSymbols" class="switch-title">Symbols</label>
+              </div>
+              <label class="switch-wrapper" for="includeSymbols">
+                <input type="checkbox" id="includeSymbols" class="switch-input" checked />
+              </label>
+            </div>
+          </div>
+          <details class="advanced">
+            <summary class="customize-header">Advanced options</summary>
+            <div class="toggles-list">
+              <div class="switch-row">
+                <div class="switch-label-group">
+                  <label for="excludeAmbiguous" class="switch-title">Exclude Ambiguous</label>
+                </div>
+                <label class="switch-wrapper" for="excludeAmbiguous">
+                  <input type="checkbox" id="excludeAmbiguous" class="switch-input" />
+                </label>
+              </div>
+
+              <div class="switch-row">
+                <div class="switch-label-group">
+                  <label for="avoidRepeating" class="switch-title">Avoid Repeating</label>
+                </div>
+                <label class="switch-wrapper" for="avoidRepeating">
+                  <input type="checkbox" id="avoidRepeating" class="switch-input" />
+                </label>
+              </div>
+
+              <div class="switch-row">
+                <div class="switch-label-group">
+                  <label for="pronounceable" class="switch-title">Pronounceable</label>
+                </div>
+                <label class="switch-wrapper" for="pronounceable">
+                  <input type="checkbox" id="pronounceable" class="switch-input" />
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Tab 2: Pattern (From text) -->
+      <div id="pattern" class="tab-content" role="tabpanel" aria-labelledby="tab-pattern">
+        <div class="input-card">
+          <label for="baseText" class="setting-title">Your starting word or phrase</label>
+          <input
+            type="text"
+            id="baseText"
+            class="website-input text-input"
+            placeholder="e.g. a quiet morning"
+          />
+          <p class="input-subtext">Some letters are replaced with symbols or numbers.</p>
+        </div>
+
+        <div class="premium-display-card">
+          <div class="display-card-header">
+            <span class="display-card-label">From text</span>
+          </div>
+          <div class="password-field-wrap">
+            <input
+              type="text"
+              id="leetOutput"
+              aria-label="Converted password"
+              class="password-value-input"
+              readonly
+              placeholder="Enter text above to convert"
+            />
           </div>
         </div>
 
-        <div class="section-divider"></div>
+        <div class="action-buttons">
+          <button id="generateLeet" class="btn btn-primary">
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M23 4v6h-6"></path>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>Convert</span>
+          </button>
+          <button id="copyLeet" class="btn btn-outline" aria-label="Copy text">
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span class="btn-text">Copy</span>
+          </button>
+          <button
+            id="fillLeet"
+            class="btn btn-outline"
+            aria-label="Fill in form"
+            title="Auto-fill in webpage"
+          >
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span class="btn-text">Fill</span>
+          </button>
+        </div>
+      </div>
 
-        <div class="toggles-list">
-          <div class="switch-row">
-            <div class="switch-label-group">
-              <label for="avoidRepeatingPin" class="switch-title">Avoid Repeating Digits</label>
-              <span class="switch-desc">Prevent the same digit from appearing more than once</span>
-            </div>
-            <label class="switch-wrapper" for="avoidRepeatingPin">
-              <input type="checkbox" id="avoidRepeatingPin" class="switch-input" />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
+      <!-- Tab 3: PIN Generator -->
+      <div id="pin" class="tab-content" role="tabpanel" aria-labelledby="tab-pin">
+        <!-- Premium PIN Display Card -->
+        <div class="premium-display-card">
+          <div class="display-card-header">
+            <span class="display-card-label">PIN</span>
           </div>
+          <div class="password-field-wrap">
+            <input
+              type="text"
+              id="pinOutput"
+              aria-label="Generated PIN"
+              class="password-value-input pin-value-input"
+              readonly
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </div>
+          <p class="display-card-hint" id="pinHint">6 digits</p>
         </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button id="generatePin" class="btn btn-primary" title="Generate PIN">
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M23 4v6h-6"></path>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>Generate</span>
+          </button>
+          <button id="copyPin" class="btn btn-outline" aria-label="Copy PIN" title="Copy to clipboard">
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span class="btn-text">Copy</span>
+          </button>
+          <button
+            id="fillPin"
+            class="btn btn-outline"
+            aria-label="Fill PIN in form"
+            title="Auto-fill PIN in webpage"
+          >
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span class="btn-text">Fill</span>
+          </button>
         </div>
-      </details>
+
+        <!-- PIN Settings Card -->
+        <details class="customize-card" open>
+          <summary class="customize-header">
+            <span class="customize-title">Customize PIN</span>
+          </summary>
+          <div class="customize-content">
+            <div class="setting-block">
+              <div class="slider-header">
+                <label for="pinLength" class="setting-title">PIN length</label>
+                <div class="length-input-container">
+                  <input
+                    type="number"
+                    id="pinLengthInput"
+                    class="website-input length-entry-field"
+                    min="4"
+                    max="12"
+                    value="6"
+                    aria-label="Enter PIN length"
+                  />
+                  <span class="badge-mono" id="pinLengthValue" style="display: none">6</span>
+                </div>
+              </div>
+              <div class="slider-container">
+                <input type="range" id="pinLength" min="4" max="12" value="6" />
+              </div>
+              <div class="quick-lengths" aria-label="Quick PIN lengths">
+                <button type="button" class="quick-pin-len-btn" data-len="4">4</button>
+                <button type="button" class="quick-pin-len-btn active" data-len="6">6</button>
+                <button type="button" class="quick-pin-len-btn" data-len="8">8</button>
+                <button type="button" class="quick-pin-len-btn" data-len="10">10</button>
+                <button type="button" class="quick-pin-len-btn" data-len="12">12</button>
+              </div>
+            </div>
+
+            <div class="toggles-list">
+              <div class="switch-row">
+                <div class="switch-label-group">
+                  <label for="avoidRepeatingPin" class="switch-title">Avoid Repeating Digits</label>
+                </div>
+                <label class="switch-wrapper" for="avoidRepeatingPin">
+                  <input type="checkbox" id="avoidRepeatingPin" class="switch-input" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <nav class="library-links" aria-label="Extension library">
+        <a class="nav-label" href="../options/options.html#history" target="_blank" rel="noopener"
+          >History <span class="count" id="historyCount">0</span></a
+        >
+        <a class="nav-label" href="../options/options.html#saved" target="_blank" rel="noopener"
+          >Saved <span class="count" id="savedCount">0</span></a
+        >
+      </nav>
+      <footer class="app-footer">
+        <div class="copyright">© 2026 CyberKeyGen.</div>
+      </footer>
     </div>
 
-    <!-- Footer matching website -->
-    <footer class="app-footer">
-      <div class="copyright">
-        © 2026 CyberKeyGen · Created by <a href="https://karthiklal.in" id="authorLink" class="author-link" target="_blank" rel="noopener noreferrer">Karthik Lal</a>
-      </div>
-    </footer>
-  </div>
-
-  <script src="popup.js"></script>
-</body>
+    <script src="../shared/appearance.js"></script>
+    <script src="popup.js"></script>
+  </body>
 </html>

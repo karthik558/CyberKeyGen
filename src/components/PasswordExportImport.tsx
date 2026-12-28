@@ -4,15 +4,11 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
+  DialogDescription,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { 
-  Download, 
-  Upload, 
-  FileJson,
-  FileUp
-} from "lucide-react";
+import { Download, Upload, FileJson, FileUp } from "lucide-react";
 import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
@@ -22,7 +18,7 @@ export interface StoredPasswordItem {
   password: string;
   timestamp: Date;
   strength: "weak" | "moderate" | "strong" | "very-strong";
-  type: "random" | "leet" | "pin";
+  type: "random" | "leet" | "pin" | "passphrase";
   category?: string;
 }
 
@@ -34,7 +30,7 @@ export interface ExportSchemaV1 {
     password: string;
     timestamp: string;
     strength: "weak" | "moderate" | "strong" | "very-strong";
-    type: "random" | "leet" | "pin";
+    type: "random" | "leet" | "pin" | "passphrase";
     category?: string;
   }>;
 }
@@ -44,22 +40,26 @@ interface PasswordExportImportProps {
   onImport: (passwords: StoredPasswordItem[]) => void;
 }
 
-const MAX_IMPORT_ITEMS = 200;
+export const HISTORY_LIMIT = 100;
 const MAX_PASSWORD_LENGTH = 256;
 const MAX_CATEGORY_LENGTH = 50;
 
 const VALID_STRENGTHS = new Set(["weak", "moderate", "strong", "very-strong"]);
-const VALID_TYPES = new Set(["random", "leet", "pin"]);
+const VALID_TYPES = new Set(["random", "leet", "pin", "passphrase"]);
 
 function validateAndNormalizeItems(rawList: unknown[]): StoredPasswordItem[] {
   const result: StoredPasswordItem[] = [];
+  const seen = new Set<string>();
 
   for (const raw of rawList) {
     if (!raw || typeof raw !== "object") continue;
     const item = raw as Record<string, unknown>;
 
     if (typeof item.password !== "string" || !item.password.trim()) continue;
-    const cleanPassword = item.password.trim().slice(0, MAX_PASSWORD_LENGTH);
+    if (item.password.length > MAX_PASSWORD_LENGTH) continue;
+    const cleanPassword = item.password;
+    if (seen.has(cleanPassword)) continue;
+    seen.add(cleanPassword);
 
     // Validate timestamp
     let timestamp = new Date();
@@ -97,17 +97,12 @@ function validateAndNormalizeItems(rawList: unknown[]): StoredPasswordItem[] {
       type,
       category,
     });
-
-    if (result.length >= MAX_IMPORT_ITEMS) break;
   }
 
   return result;
 }
 
-const PasswordExportImport: React.FC<PasswordExportImportProps> = ({
-  passwordHistory,
-  onImport,
-}) => {
+const PasswordExportImport: React.FC<PasswordExportImportProps> = ({ passwordHistory, onImport }) => {
   const [importData, setImportData] = useState("");
   const [activeTab, setActiveTab] = useState("export");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -122,9 +117,12 @@ const PasswordExportImport: React.FC<PasswordExportImportProps> = ({
       version: 1,
       app: "CyberKeyGen",
       exportedAt: new Date().toISOString(),
-      items: passwordHistory.map(item => ({
+      items: passwordHistory.map((item) => ({
         password: item.password,
-        timestamp: item.timestamp instanceof Date ? item.timestamp.toISOString() : new Date(item.timestamp).toISOString(),
+        timestamp:
+          item.timestamp instanceof Date
+            ? item.timestamp.toISOString()
+            : new Date(item.timestamp).toISOString(),
         strength: item.strength,
         type: item.type,
         category: item.category || "uncategorized",
@@ -178,9 +176,15 @@ const PasswordExportImport: React.FC<PasswordExportImportProps> = ({
         return;
       }
 
-      onImport(validated);
+      const existing = new Set(passwordHistory.map((item) => item.password));
+      const additions = validated.filter((item) => !existing.has(item.password)).slice(0, HISTORY_LIMIT);
+      if (!additions.length) {
+        toast.info("These passwords are already in history.");
+        return;
+      }
+      onImport(additions);
       setImportData("");
-      toast.success(`${validated.length} passwords imported successfully`);
+      toast.success(`${additions.length} new items added to history`);
     } catch (error) {
       console.error("Import error:", error);
       toast.error("Invalid JSON format. Please check the backup file.");
@@ -219,8 +223,8 @@ const PasswordExportImport: React.FC<PasswordExportImportProps> = ({
     <Dialog>
       <DialogTrigger asChild>
         <Button
-          variant="outline" 
-          size="sm" 
+          variant="outline"
+          size="sm"
           aria-label="Backup: export or import passwords"
           className="border-border/60"
         >
@@ -234,6 +238,9 @@ const PasswordExportImport: React.FC<PasswordExportImportProps> = ({
             <FileJson className="h-5 w-5" />
             Backup & Restore
           </DialogTitle>
+          <DialogDescription>
+            Backups contain passwords in plain text. Keep exported files in a secure location.
+          </DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="export" value={activeTab} onValueChange={setActiveTab}>
@@ -244,14 +251,16 @@ const PasswordExportImport: React.FC<PasswordExportImportProps> = ({
 
           <TabsContent value="export" className="space-y-4 py-4">
             <p className="text-xs text-muted-foreground">
-              Download your password history as a versioned JSON backup with categories and strength metadata.
+              Download your password history as a versioned JSON backup with categories and strength
+              metadata.
             </p>
 
             {passwordHistory.length > 0 ? (
               <div className="space-y-4">
                 <div className="p-3 border rounded-lg bg-secondary/50">
                   <p className="text-sm font-medium">
-                    {passwordHistory.length} password{passwordHistory.length !== 1 ? "s" : ""} available to export
+                    {passwordHistory.length} password{passwordHistory.length !== 1 ? "s" : ""} available
+                    to export
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Schema version 1.0 (CyberKeyGen)
@@ -300,7 +309,9 @@ const PasswordExportImport: React.FC<PasswordExportImportProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="import-data" className="text-xs">Or paste JSON directly</Label>
+              <Label htmlFor="import-data" className="text-xs">
+                Or paste JSON directly
+              </Label>
               <Textarea
                 id="import-data"
                 value={importData}
@@ -318,7 +329,8 @@ const PasswordExportImport: React.FC<PasswordExportImportProps> = ({
             </div>
 
             <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Imported items are merged with existing history (duplicates skipped, up to {MAX_IMPORT_ITEMS} total). Categories and timestamps are preserved.
+              Duplicates are skipped. History keeps the first {HISTORY_LIMIT} items, with imports listed
+              first.
             </p>
           </TabsContent>
         </Tabs>

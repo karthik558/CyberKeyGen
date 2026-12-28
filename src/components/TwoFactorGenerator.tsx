@@ -32,42 +32,33 @@ const TwoFactorGenerator = () => {
   const [secretKey, setSecretKey] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
+  // Prototype only. These are random digits, not TOTP codes.
+  function generateNewCode() {
+    setCode(String(100000 + getSecureRandomInt(900000)));
+    setTimeLeft(30);
+  }
+
   useEffect(() => {
     if (!isOpen) return;
-    
-    generateNewCode();
-    
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          generateNewCode();
-          return 30;
-        }
-        return prev - 1;
-      });
+    const timer = setTimeout(() => {
+      if (timeLeft <= 1) generateNewCode();
+      else setTimeLeft(timeLeft - 1);
     }, 1000);
-    
-    return () => clearInterval(timer);
-  }, [isOpen]);
-  
-  const generateNewCode = () => {
-    // Note: This is a prototype mockup, not RFC 6238 TOTP
-    const randomDigits = getSecureRandomInt(100000, 999999).toString();
-    setCode(randomDigits);
-  };
-  
+    return () => clearTimeout(timer);
+  }, [isOpen, timeLeft]);
+
   const handleCreateKey = () => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     let key = "";
     for (let i = 0; i < 16; i++) {
-      key += chars.charAt(getSecureRandomInt(0, chars.length - 1));
+      key += chars.charAt(getSecureRandomInt(chars.length));
     }
     setSecretKey(key);
     toast.success("New prototype 2FA key generated");
   };
   
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={open => { if (open) generateNewCode(); setIsOpen(open); }}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="h-9">
           <Shield className="h-4 w-4 mr-2" />
@@ -83,7 +74,7 @@ const TwoFactorGenerator = () => {
         </DialogHeader>
         
         <div className="space-y-6 py-4">
-          <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-600 dark:text-amber-400 flex gap-2.5 items-start">
+          <div className="rounded-lg border border-border bg-secondary p-3 text-xs text-foreground flex gap-2.5 items-start">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold">Prototype Demonstration Only</p>

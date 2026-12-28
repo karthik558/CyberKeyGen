@@ -253,55 +253,8 @@ const calculatePasswordStrength = (password) => {
   return { score, text: strengthMap[strength] };
 };
 
-// Update the visual progress of range input sliders
-const updateRangeProgress = (slider) => {
-  if (!slider) return;
-  const min = parseInt(slider.min) || 0;
-  const max = parseInt(slider.max) || 100;
-  const value = parseInt(slider.value) || 0;
-  const percentage = ((value - min) / (max - min)) * 100;
-  slider.style.setProperty('--range-progress', `${percentage}%`);
-};
-
 // DOM manipulation and UI functions
 document.addEventListener('DOMContentLoaded', () => {
-  // Theme management: Default to dark mode (matches website)
-  const applyTheme = (isDark) => {
-    if (isDark) {
-      document.body.classList.add('dark');
-    } else {
-      document.body.classList.remove('dark');
-    }
-    const headerIcon = document.getElementById('headerIcon');
-    if (headerIcon && headerIcon.tagName === 'IMG') {
-      const targetSrc = isDark ? headerIcon.getAttribute('data-dark-icon') : headerIcon.getAttribute('data-light-icon');
-      if (targetSrc) headerIcon.src = targetSrc;
-    }
-  };
-
-  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-    chrome.storage.local.get(['theme'], (result) => {
-      if (result && result.theme === 'light') {
-        applyTheme(false);
-      } else {
-        applyTheme(true);
-      }
-    });
-  } else {
-    applyTheme(true);
-  }
-
-  const themeToggle = document.getElementById('themeToggle');
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const isDarkNow = document.body.classList.contains('dark');
-      applyTheme(!isDarkNow);
-      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-        chrome.storage.local.set({ theme: !isDarkNow ? 'dark' : 'light' });
-      }
-    });
-  }
-
   // Tab switching
   const tabs = document.querySelectorAll('.tab-button');
   tabs.forEach(tab => {
@@ -326,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Auto generate on tab switch if empty
       if (tabId === 'pin' && pinOutput && !pinOutput.value && generatePinBtn) {
-        generatePinBtn.click();
+        previewPin();
       }
     });
   });
@@ -392,84 +345,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Website-style custom dropdown (Radix/Shadcn UI listbox)
-  const initCustomSelects = () => {
-    document.querySelectorAll('.custom-select-wrapper').forEach(wrapper => {
-      const trigger = wrapper.querySelector('.custom-select-trigger');
-      const dropdown = wrapper.querySelector('.custom-select-dropdown');
-      const nativeSelect = wrapper.querySelector('select');
-      const valueDisplay = wrapper.querySelector('.custom-select-value');
-      const options = wrapper.querySelectorAll('.custom-select-option');
-
-      if (!trigger || !dropdown || !nativeSelect) return;
-
-      trigger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = dropdown.classList.contains('open');
-        closeAllDropdowns();
-        if (!isOpen) {
-          dropdown.classList.add('open');
-          trigger.classList.add('open');
-          trigger.setAttribute('aria-expanded', 'true');
-        }
-      });
-
-      options.forEach(opt => {
-        opt.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const val = opt.getAttribute('data-value');
-          const text = opt.querySelector('span')?.textContent || opt.textContent.trim();
-
-          nativeSelect.value = val;
-          nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-
-          if (valueDisplay) valueDisplay.textContent = text;
-
-          options.forEach(o => {
-            o.classList.toggle('selected', o === opt);
-            o.setAttribute('aria-selected', o === opt ? 'true' : 'false');
-          });
-
-          dropdown.classList.remove('open');
-          trigger.classList.remove('open');
-          trigger.setAttribute('aria-expanded', 'false');
-        });
-      });
-    });
-
-    document.addEventListener('click', closeAllDropdowns);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAllDropdowns();
-    });
-  };
-
-  const closeAllDropdowns = () => {
-    document.querySelectorAll('.custom-select-dropdown.open').forEach(d => d.classList.remove('open'));
-    document.querySelectorAll('.custom-select-trigger.open').forEach(t => {
-      t.classList.remove('open');
-      t.setAttribute('aria-expanded', 'false');
-    });
-  };
-
-  const updateCustomSelectUI = (wrapperId, val) => {
-    const wrapper = document.getElementById(wrapperId);
-    if (!wrapper) return;
-    const opt = wrapper.querySelector(`.custom-select-option[data-value="${val}"]`);
-    const valueDisplay = wrapper.querySelector('.custom-select-value');
-    const options = wrapper.querySelectorAll('.custom-select-option');
-
-    if (opt) {
-      const text = opt.querySelector('span')?.textContent || opt.textContent.trim();
-      if (valueDisplay) valueDisplay.textContent = text;
-      options.forEach(o => {
-        o.classList.toggle('selected', o === opt);
-        o.setAttribute('aria-selected', o === opt ? 'true' : 'false');
-      });
-    }
-  };
-
-  initCustomSelects();
-
   // Preset Selection handling
   const presetSelect = document.getElementById('presetSelect');
   if (presetSelect) {
@@ -516,7 +391,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (numbers) numbers.checked = true;
         if (symbols) symbols.checked = true;
       }
-      updateCustomSelectUI('presetSelectWrapper', val);
       generateNewPassword();
     });
   }
@@ -534,12 +408,10 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (passwordLength) {
-    updateRangeProgress(passwordLength);
     passwordLength.addEventListener('input', () => {
       const len = parseInt(passwordLength.value);
       if (lengthValue) lengthValue.textContent = len;
       if (lengthInput) lengthInput.value = len;
-      updateRangeProgress(passwordLength);
       updateQuickLengths(len);
       generateNewPassword();
     });
@@ -553,7 +425,6 @@ document.addEventListener('DOMContentLoaded', () => {
       lengthInput.value = len;
       passwordLength.value = len;
       if (lengthValue) lengthValue.textContent = len;
-      updateRangeProgress(passwordLength);
       updateQuickLengths(len);
       generateNewPassword();
     };
@@ -563,7 +434,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!isNaN(len) && len >= 8 && len <= 128) {
         passwordLength.value = len;
         if (lengthValue) lengthValue.textContent = len;
-        updateRangeProgress(passwordLength);
         updateQuickLengths(len);
         generateNewPassword();
       }
@@ -580,7 +450,6 @@ document.addEventListener('DOMContentLoaded', () => {
         passwordLength.value = len;
         if (lengthValue) lengthValue.textContent = len;
         if (lengthInput) lengthInput.value = len;
-        updateRangeProgress(passwordLength);
         updateQuickLengths(len);
         generateNewPassword();
       }
@@ -609,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStrengthIndicator(newPassword);
     
     if (passwordHint) {
-      passwordHint.textContent = `${newPassword.length} characters · Generated in your browser`;
+      passwordHint.textContent = `${newPassword.length} characters`;
     }
     
     return newPassword;
@@ -644,7 +513,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // Mark preset as Custom when checkboxes are manually adjusted
         if (presetSelect) {
           presetSelect.value = 'custom';
-          updateCustomSelectUI('presetSelectWrapper', 'custom');
         }
         generateNewPassword();
       });
@@ -666,14 +534,12 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (pinLength) {
-    updateRangeProgress(pinLength);
     pinLength.addEventListener('input', () => {
       const len = parseInt(pinLength.value);
       if (pinLengthValue) pinLengthValue.textContent = len;
       if (pinLengthInput) pinLengthInput.value = len;
-      updateRangeProgress(pinLength);
       updateQuickPinLengths(len);
-      if (generatePinBtn) generatePinBtn.click();
+      if (generatePinBtn) previewPin();
     });
   }
 
@@ -685,9 +551,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pinLengthInput.value = len;
       pinLength.value = len;
       if (pinLengthValue) pinLengthValue.textContent = len;
-      updateRangeProgress(pinLength);
       updateQuickPinLengths(len);
-      if (generatePinBtn) generatePinBtn.click();
+      if (generatePinBtn) previewPin();
     };
 
     pinLengthInput.addEventListener('input', () => {
@@ -695,9 +560,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!isNaN(len) && len >= 4 && len <= 12) {
         pinLength.value = len;
         if (pinLengthValue) pinLengthValue.textContent = len;
-        updateRangeProgress(pinLength);
         updateQuickPinLengths(len);
-        if (generatePinBtn) generatePinBtn.click();
+        if (generatePinBtn) previewPin();
       }
     });
 
@@ -712,30 +576,29 @@ document.addEventListener('DOMContentLoaded', () => {
         pinLength.value = len;
         if (pinLengthValue) pinLengthValue.textContent = len;
         if (pinLengthInput) pinLengthInput.value = len;
-        updateRangeProgress(pinLength);
         updateQuickPinLengths(len);
-        if (generatePinBtn) generatePinBtn.click();
+        if (generatePinBtn) previewPin();
       }
     });
   });
 
-  if (generatePinBtn) {
-    generatePinBtn.addEventListener('click', () => {
+  function previewPin() {
       const length = parseInt(pinLength?.value || '6');
       const avoidRepeatingPin = document.getElementById('avoidRepeatingPin')?.checked ?? false;
       
       const newPin = generatePin(length, avoidRepeatingPin);
       if (pinOutput) pinOutput.value = newPin;
-      if (pinHint) pinHint.textContent = `${newPin.length} digits · Generated in your browser`;
+      if (pinHint) pinHint.textContent = `${newPin.length} digits`;
       
-      savePasswordToHistory(newPin, 'pin');
-    });
+      return newPin;
   }
+
+  generatePinBtn.addEventListener('click', () => savePasswordToHistory(previewPin(), 'pin'));
 
   const avoidRepeatingPin = document.getElementById('avoidRepeatingPin');
   if (avoidRepeatingPin) {
     avoidRepeatingPin.addEventListener('change', () => {
-      if (generatePinBtn) generatePinBtn.click();
+      if (generatePinBtn) previewPin();
     });
   }
 
@@ -778,9 +641,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     toast.textContent = message;
     if (isError) {
-      toast.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+      toast.setAttribute('role', 'alert');
     } else {
-      toast.style.borderColor = '';
+      toast.setAttribute('role', 'status');
     }
     toast.classList.add('show');
     setTimeout(() => {
@@ -981,18 +844,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const authorLink = document.getElementById('authorLink');
-  if (authorLink) {
-    authorLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.create) {
-        chrome.tabs.create({ url: 'https://karthiklal.in/' });
-      } else {
-        window.open('https://karthiklal.in/', '_blank');
-      }
-    });
-  }
-
   // History storage
   function savePasswordToHistory(pwd, type) {
     if (!pwd) return;
@@ -1022,22 +873,16 @@ document.addEventListener('DOMContentLoaded', () => {
     chrome.storage.local.get(['settings'], (result) => {
       if (result && result.settings) {
         const settings = result.settings;
-        if (settings.defaultTab) {
-          const tabButton = document.querySelector(`.tab-button[data-tab="${settings.defaultTab}"]`);
-          if (tabButton) tabButton.click();
-        }
         if (settings.defaultLength && passwordLength) {
           passwordLength.value = settings.defaultLength;
           if (lengthValue) lengthValue.textContent = settings.defaultLength;
           if (lengthInput) lengthInput.value = settings.defaultLength;
-          updateRangeProgress(passwordLength);
           updateQuickLengths(settings.defaultLength);
         }
         if (settings.defaultPinLength && pinLength) {
           pinLength.value = settings.defaultPinLength;
           if (pinLengthValue) pinLengthValue.textContent = settings.defaultPinLength;
           if (pinLengthInput) pinLengthInput.value = settings.defaultPinLength;
-          updateRangeProgress(pinLength);
           updateQuickPinLengths(settings.defaultPinLength);
         }
         if (settings.hasOwnProperty('defaultIncludeLowercase')) {
@@ -1070,7 +915,15 @@ document.addEventListener('DOMContentLoaded', () => {
           const el = document.getElementById('pronounceable');
           if (el) el.checked = settings.defaultPronounceable;
         }
+        const flags = ['includeLowercase', 'includeUppercase', 'includeNumbers', 'includeSymbols']
+          .map(id => Number(document.getElementById(id).checked)).join('');
+        presetSelect.value = settings.defaultPronounceable ? 'pronounceable' :
+          ({ '1111': 'all', '1110': 'alphanumeric', '1100': 'letters', '0010': 'numbers' })[flags] || 'custom';
         generateNewPassword();
+        if (settings.defaultTab) {
+          const tabButton = document.querySelector(`.tab-button[data-tab="${settings.defaultTab}"]`);
+          if (tabButton) tabButton.click();
+        }
       }
     });
   }

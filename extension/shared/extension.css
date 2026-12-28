@@ -1,0 +1,55 @@
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  src: url("./inter-latin-wght-normal.woff2") format("woff2");
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 14px/1.5 "Inter Variable", sans-serif;
+  accent-color: var(--solid);
+  -webkit-font-smoothing: antialiased;
+}
+.dark { color-scheme: dark; }
+p,h1,h2 { margin: 0; }
+input, select, button { font: inherit; color: inherit; }
+button, a, summary { cursor: pointer; color: inherit; }
+button, a { display: inline-flex; justify-content: center; align-items: center; gap: 7px; font-weight: 550; text-decoration: none; }
+button, input:not([type=checkbox],[type=range]) { padding: 0 12px; border: var(--line); border-radius: var(--radius); background: var(--paper); min-width: 0; min-height: 40px; }
+button:hover, .icon-btn:hover, nav a:hover { background: var(--wash); }
+button:disabled { cursor: default; opacity: .45; }
+button.primary, button.active:not(.tab-button) { background: var(--solid); color: var(--reverse); border-color: var(--solid); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+header, .eyebrow, .logo, .header-actions, nav, .switch-wrapper { display: flex; align-items: center; }
+header { justify-content: space-between; border-bottom: var(--line); }
+.eyebrow, .logo { gap: 7px; }
+.brand-name, .logo h1 { font-size: 18px; font-weight: 740; letter-spacing: -.8px; }
+.brand-logo { width: 34px; height: 34px; object-fit: contain; }
+.icon-btn, #themeToggle { width: 36px; height: 36px; min-height: 36px; padding: 0; border: none; border-radius: 3px; }
+#darkIcon, .dark #lightIcon { display: none; }
+.dark #darkIcon { display: block; }
+input[type=checkbox] { width: 18px; height: 18px; margin: 0; }
+label[for], input[type=checkbox], input[type=range] { cursor: pointer; }
+.switch-wrapper { order: -1; }
+.switch-label-group, .setting.switch > label:first-child { flex: 1; }
+.switch-title, .setting.switch > label:first-child { display: flex; align-items:center; min-height: 38px; }
+.app-footer, .footer-copyright { padding: 15px 0; text-align: center; color: var(--sub); font-size: 12px; border-top: var(--line); }
+.toast, #copySuccess {
+  display: none;
+  position: fixed;
+  inset: auto 50% 12px auto;
+  transform: translateX(50%);
+  width: max-content;
+  max-width: 92%;
+  background: var(--solid);
+  color: var(--reverse);
+  padding: 10px 14px;
+  font-size: 13px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 10;
+}
+.toast.show, #copySuccess.show { display: block; }

@@ -10,7 +10,7 @@
 
 ## About the Project
 
-CyberKeyGen is a modern, secure password generator that helps you create strong, unique passwords for your accounts. Built with React and TypeScript, it features a premium, unified monochrome (black and white) grayscale user interface, adaptive dark mode rendering, real-time password strength analysis, and a corresponding browser extension.
+CyberKeyGen is a modern, secure password generator that helps you create strong, unique passwords for your accounts. Built with React and TypeScript, it features a responsive interface with light and dark themes, real-time password strength analysis, and a corresponding browser extension.
 
 ## Project Status
 
@@ -22,10 +22,10 @@ CyberKeyGen is a modern, secure password generator that helps you create strong,
 | --------------------- | ------ |
 | Core Generator        | ✅     |
 | Password Strength     | ✅     |
-| Monochrome Dark Mode  | ✅     |
+| Light and Dark Modes  | ✅     |
 | Mobile Support        | ✅     |
 | PWA Support           | ✅     |
-| Aligned Extension     | ✅     |
+| Browser Extension     | ✅     |
 
 </div>
 
@@ -40,8 +40,8 @@ CyberKeyGen is a modern, secure password generator that helps you create strong,
   - PIN code generation (4-12 digits) 🆕
 
 - 🎨 **Modern Interface**
-  - Premium monochrome (black and white) grayscale design
-  - Clean, intuitive user interface
+  - Monochrome preview with bold digits and distinct symbols
+  - Live generation with length presets and step controls
   - Adaptive Dark/Light theme support
   - Responsive design for all devices
 
@@ -55,7 +55,10 @@ CyberKeyGen is a modern, secure password generator that helps you create strong,
   - Exclude ambiguous characters
 
 - 🔄 **Additional Features**
-  - Password history tracking (saved locally)
+  - Tab-only history and saved passwords with type and category filters
+  - Pause automatic history in Tools, or reveal and remove individual items
+  - Generate 5, 10 or 20 random passwords with Batch
+  - Generate passphrases from 4–10 independent selections from a locally bundled 2,048-word English list
   - Password categories
   - Security tips and recommendations
   - Progressive Web App (PWA) support
@@ -108,19 +111,19 @@ CyberKeyGen is a modern, secure password generator that helps you create strong,
 
 1. **Access the Generator**
    - Visit [https://password.karthiklal.in](https://password.karthiklal.in)
-   - Or run locally using the installation instructions below
+   - For local development, use Node.js 22.22.2+ on the 22.x line or 24.15+ on the 24.x line. Run `npm ci` and `npm run dev`. Open the local URL printed by Vite. If Vite reports another process for this project, use its URL or stop it with Ctrl+C in its terminal before restarting.
 
 2. **Configure Password Settings**
    - Set desired password length using the slider
    - Select character types to include
    - Enable/disable additional options
-   - Choose between random or leet speak generation
+   - Choose Random, Passphrase, From text or PIN
 
 3. **Generate & Copy**
-   - Click "Generate Password"
+   - Random passwords, passphrases and PINs update automatically. For From text, enter a phrase and press Enter or Generate.
    - Use the copy button to copy to clipboard
    - Check password strength indicator
-   - Save to history if needed
+   - Use the bookmark to save a favorite. Reloading clears history and saved items.
 
 ## Contributing
 
@@ -152,7 +155,7 @@ We welcome contributions! Here's how you can help:
 - **UI Components**: Shadcn/ui
 - **State Management**: React Hooks
 - **Build Tool**: Vite
-- **Package Manager**: npm/yarn
+- **Package Manager**: npm 12.2.3
 - **Extension Development**: Chrome Extension APIs, WebExtension APIs, 
   Manifest V3
 

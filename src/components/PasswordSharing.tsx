@@ -89,7 +89,7 @@ const PasswordSharing: React.FC<PasswordSharingProps> = ({ password, strength })
         </DialogHeader>
         
         <div className="space-y-6 py-4">
-          <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-600 dark:text-amber-400 flex gap-2.5 items-start">
+          <div className="rounded-lg border border-border bg-secondary p-3 text-xs text-foreground flex gap-2.5 items-start">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold">Unencrypted Prototype Only</p>

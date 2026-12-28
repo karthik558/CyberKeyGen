@@ -1,8 +1,9 @@
-const CACHE_NAME = 'cyberkeygen-pwa-v2';
+const CACHE_NAME = 'cyberkeygen-pwa-v3';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/favicon.png',
+  '/favicon-dark.png',
 ];
 
 // Install: precache static shell and activate immediately
@@ -21,7 +22,7 @@ self.addEventListener('activate', event => {
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames
-          .filter(name => name !== CACHE_NAME)
+          .filter(name => name.startsWith('cyberkeygen-pwa-') && name !== CACHE_NAME)
           .map(name => caches.delete(name))
       );
     }).then(() => self.clients.claim())

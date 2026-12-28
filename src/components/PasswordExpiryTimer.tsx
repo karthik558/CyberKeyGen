@@ -25,28 +25,25 @@ const PasswordExpiryTimer = ({ password, onPasswordExpiry }: PasswordExpiryTimer
   const [remainingTime, setRemainingTime] = useState(0);
   const [popoverOpen, setPopoverOpen] = useState(false);
 
+  const [deadline, setDeadline] = useState(0);
   useEffect(() => {
-    let timer: NodeJS.Timeout;
-
-    if (isTimerActive && remainingTime > 0) {
-      timer = setInterval(() => {
-        setRemainingTime((prev) => {
-          const newTime = prev - 1;
-          if (newTime <= 0) {
-            clearInterval(timer);
-            setIsTimerActive(false);
-            onPasswordExpiry();
-            toast.info("Password has expired and been cleared");
-          }
-          return newTime;
-        });
-      }, 1000);
-    }
-
-    return () => {
-      if (timer) clearInterval(timer);
+    if (!isTimerActive) return;
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setRemainingTime(seconds);
+      if (!seconds) {
+        setIsTimerActive(false);
+        onPasswordExpiry();
+        toast.info("Expired value removed from this tab");
+      }
     };
-  }, [isTimerActive, remainingTime, onPasswordExpiry]);
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [deadline, isTimerActive, onPasswordExpiry]);
 
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
@@ -60,6 +57,7 @@ const PasswordExpiryTimer = ({ password, onPasswordExpiry }: PasswordExpiryTimer
       return;
     }
     
+    setDeadline(Date.now() + expiryMinutes * 60000);
     setRemainingTime(expiryMinutes * 60);
     setIsTimerActive(true);
     setPopoverOpen(false);
@@ -84,6 +82,7 @@ const PasswordExpiryTimer = ({ password, onPasswordExpiry }: PasswordExpiryTimer
           className="h-9 w-9 relative"
         >
           <Clock className="h-4 w-4" />
+          <span>Timer</span>
           {isTimerActive && (
             <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-[10px]">
               {formatTime(remainingTime).split(":")[0]}
@@ -95,7 +94,7 @@ const PasswordExpiryTimer = ({ password, onPasswordExpiry }: PasswordExpiryTimer
         <div className="space-y-4">
           <h4 className="font-medium text-sm">Password Expiry Timer</h4>
           <p className="text-xs text-muted-foreground">
-            Set a timer for this password to be automatically cleared
+            Expiry removes this value from the preview, history and saved items. Changing the result cancels the timer. Clipboard copies remain.
           </p>
           
           {isTimerActive ? (
@@ -121,7 +120,7 @@ const PasswordExpiryTimer = ({ password, onPasswordExpiry }: PasswordExpiryTimer
                   <span className="text-xs font-mono">{expiryMinutes} min</span>
                 </div>
                 <Slider
-                  id="expiry-minutes"
+                  aria-label="Minutes until expiry" id="expiry-minutes"
                   min={1}
                   max={60}
                   step={1}

@@ -2,8 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon-dark.png" />
+    <link rel="icon" type="image/png" media="(prefers-color-scheme: dark)" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>CyberKeyGen | Password Generator</title>
     <meta name="description" content="Generate cryptographically secure passwords with CyberKeyGen's advanced password generator. Featuring password strength analysis, custom requirements, and enhanced security options." />
     <meta name="keywords" content="password generator, secure password, cybersecurity, password strength, password manager, encryption"/>
@@ -14,20 +15,16 @@
     <meta property="og:url" content="https://password.karthiklal.in" />
 
     <!-- PWA meta tags -->
-    <meta name="theme-color" content="transparent" />
-    <meta name="description" content="A secure password generator that works offline" />
-    <link rel="manifest" href="public/manifest.json" />
-    <link rel="apple-touch-icon" href="public/icon-192x192.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="public/icon-192x192-dark.png" />
-    <link rel="apple-touch-icon" sizes="512x512" href="public/icon-512x512-dark.png" />
-    <meta name="theme-color" content="transparent">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f9fa">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="transparent">
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192x192-dark.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/icon-512x512-dark.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
   </head>
 
   <body>
     <div id="root"></div>
-    <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

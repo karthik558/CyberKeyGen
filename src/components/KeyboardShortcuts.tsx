@@ -40,6 +40,7 @@ const KeyboardShortcuts = ({
           className="h-9 w-9"
         >
           <Keyboard className="h-4 w-4" />
+          <span>Keyboard shortcuts</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">

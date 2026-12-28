@@ -65,7 +65,7 @@ const SheetContent = React.forwardRef<
       {...props}
     >
       {children}
-      {showCloseButton && <SheetPrimitive.Close className="absolute right-4 top-3 flex h-11 w-11 items-center justify-center rounded-lg border bg-card text-muted-foreground ring-offset-background hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
+      {showCloseButton && <SheetPrimitive.Close className="absolute right-3 top-4 sm:right-4 sm:top-5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground ring-offset-background hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </SheetPrimitive.Close>}

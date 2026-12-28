@@ -42,6 +42,7 @@ const PasswordQRCode = ({ password }: PasswordQRCodeProps) => {
           className="h-9 w-9"
         >
           <QrCode className="h-4 w-4" />
+          <span>QR code</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
@@ -58,7 +59,7 @@ const PasswordQRCode = ({ password }: PasswordQRCodeProps) => {
                 value={password}
                 size={200}
                 level="H"
-                includeMargin={true}
+                marginSize={4}
               />
             </div>
           ) : (

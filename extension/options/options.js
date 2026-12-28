@@ -1,11 +1,4 @@
-// Options page for CyberShield Password Generator Extension
-
 document.addEventListener('DOMContentLoaded', () => {
-  // Initialize theme
-  initializeTheme();
-
-  // Initialize website-style custom selects and steppers
-  initCustomSelects();
   initSteppers();
   
   // Load saved settings
@@ -21,99 +14,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('saveButton').addEventListener('click', saveSettings);
   document.getElementById('resetButton').addEventListener('click', resetToDefaults);
   document.getElementById('clearHistory').addEventListener('click', clearHistory);
-  document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-  
-  // Set up author link
-  const authorLink = document.getElementById('authorLink');
-  if (authorLink) {
-    authorLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      chrome.tabs.create({ url: 'https://karthiklal.in/' });
-    });
-  }
+  globalThis.chrome?.storage?.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    if (changes.passwordHistory) loadPasswordHistory();
+    if (changes.passwordFavorites) loadPasswordFavorites();
+  });
 });
-
-// Custom Dropdown (Select) Logic
-function initCustomSelects() {
-  document.querySelectorAll('.custom-select-wrapper').forEach(wrapper => {
-    const trigger = wrapper.querySelector('.custom-select-trigger');
-    const dropdown = wrapper.querySelector('.custom-select-dropdown');
-    const nativeSelect = wrapper.querySelector('select');
-    const valueDisplay = wrapper.querySelector('.custom-select-value');
-    const options = wrapper.querySelectorAll('.custom-select-option');
-
-    if (!trigger || !dropdown || !nativeSelect) return;
-
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = dropdown.classList.contains('open');
-      // Close other dropdowns
-      closeAllDropdowns();
-      if (!isOpen) {
-        dropdown.classList.add('open');
-        trigger.classList.add('open');
-        trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-
-    options.forEach(opt => {
-      opt.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const val = opt.getAttribute('data-value');
-        const text = opt.querySelector('span')?.textContent || opt.textContent.trim();
-
-        // Update native select
-        nativeSelect.value = val;
-        nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-
-        // Update trigger display
-        if (valueDisplay) valueDisplay.textContent = text;
-
-        // Update selected state
-        options.forEach(o => {
-          o.classList.toggle('selected', o === opt);
-          o.setAttribute('aria-selected', o === opt ? 'true' : 'false');
-        });
-
-        // Close dropdown
-        dropdown.classList.remove('open');
-        trigger.classList.remove('open');
-        trigger.setAttribute('aria-expanded', 'false');
-      });
-    });
-  });
-
-  // Close on outside click
-  document.addEventListener('click', closeAllDropdowns);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAllDropdowns();
-  });
-}
-
-function closeAllDropdowns() {
-  document.querySelectorAll('.custom-select-dropdown.open').forEach(d => d.classList.remove('open'));
-  document.querySelectorAll('.custom-select-trigger.open').forEach(t => {
-    t.classList.remove('open');
-    t.setAttribute('aria-expanded', 'false');
-  });
-}
-
-function updateCustomSelectUI(wrapperId, val) {
-  const wrapper = document.getElementById(wrapperId);
-  if (!wrapper) return;
-  const opt = wrapper.querySelector(`.custom-select-option[data-value="${val}"]`);
-  const valueDisplay = wrapper.querySelector('.custom-select-value');
-  const options = wrapper.querySelectorAll('.custom-select-option');
-
-  if (opt) {
-    const text = opt.querySelector('span')?.textContent || opt.textContent.trim();
-    if (valueDisplay) valueDisplay.textContent = text;
-    options.forEach(o => {
-      o.classList.toggle('selected', o === opt);
-      o.setAttribute('aria-selected', o === opt ? 'true' : 'false');
-    });
-  }
-}
 
 // Stepper Number Input Logic
 function initSteppers() {
@@ -141,48 +47,6 @@ function initSteppers() {
   });
 }
 
-// Theme handling
-function initializeTheme() {
-  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-    chrome.storage.local.get(['theme'], (result) => {
-      let isDark = true; // Default to dark theme like website
-      if (result && result.theme === 'light') {
-        document.body.classList.remove('dark');
-        isDark = false;
-      } else {
-        document.body.classList.add('dark');
-        isDark = true;
-      }
-      updateThemeIcons(isDark);
-    });
-  } else {
-    document.body.classList.add('dark');
-    updateThemeIcons(true);
-  }
-}
-
-function updateThemeIcons(isDark) {
-  const headerIcon = document.getElementById('headerIcon');
-  if (headerIcon && headerIcon.tagName === 'IMG') {
-    if (isDark) {
-      headerIcon.src = headerIcon.getAttribute('data-dark-icon');
-    } else {
-      headerIcon.src = headerIcon.getAttribute('data-light-icon');
-    }
-  }
-}
-
-function toggleTheme() {
-  document.body.classList.toggle('dark');
-  const isDarkNow = document.body.classList.contains('dark');
-  updateThemeIcons(isDarkNow);
-  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-    chrome.storage.local.set({ 
-      theme: isDarkNow ? 'dark' : 'light' 
-    });
-  }
-}
-
 // Load settings from storage
 function loadSettings() {
   if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) {
@@ -207,11 +71,10 @@ function loadSettings() {
     const defaultTabSelect = document.getElementById('defaultTab');
     if (defaultTabSelect) {
       defaultTabSelect.value = settings.defaultTab;
-      updateCustomSelectUI('defaultTabWrapper', settings.defaultTab);
     }
 
     const defaultLengthInput = document.getElementById('defaultLength');
-    if (defaultLengthInput) defaultLengthInput.value = settings.defaultLength;
+    if (defaultLengthInput) defaultLengthInput.value = Math.max(8, settings.defaultLength || 16);
 
     const defaultPinLengthInput = document.getElementById('defaultPinLength');
     if (defaultPinLengthInput) defaultPinLengthInput.value = settings.defaultPinLength;
@@ -242,6 +105,13 @@ function loadSettings() {
 
 // Save settings to storage
 function saveSettings() {
+  for (const field of document.querySelectorAll('input[type=number]')) {
+    if (!field.reportValidity()) return;
+  }
+  if (!document.querySelector('input[id^=defaultInclude]:checked')) {
+    showToast('Choose at least one character type.');
+    return;
+  }
   const settings = {
     defaultTab: document.getElementById('defaultTab').value,
     defaultLength: parseInt(document.getElementById('defaultLength').value) || 16,
@@ -334,17 +204,17 @@ function loadPasswordHistory() {
       
       const typeMap = {
         'random': 'Random',
-        'leet': 'Pattern',
+        'leet': 'From text',
         'pin': 'PIN'
       };
       
       row.innerHTML = `
-        <td class="password-cell">${escapeHtml(entry.password)}</td>
+        <td class="password-cell"><button type="button" class="reveal" aria-label="Reveal password">••••••••••••</button></td>
         <td>${formattedDate}</td>
-        <td>${typeMap[entry.type] || entry.type}</td>
-        <td><span class="strength-indicator ${strengthClass}"></span>${entry.strength ? entry.strength.replace('-', ' ') : 'N/A'}</td>
+        <td>${typeMap[entry.type] || 'Other'}</td>
+        <td><span class="strength-indicator ${strengthClass}"></span>${entry.strength ? escapeHtml(entry.strength).replace('-', ' ') : 'N/A'}</td>
         <td class="actions-cell">
-          <button class="action-button copy-button" data-password="${escapeHtml(entry.password)}" title="Copy Password" type="button">
+          <button class="action-button copy-button" data-index="${index}" title="Copy Password" type="button">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -363,12 +233,18 @@ function loadPasswordHistory() {
           </button>
         </td>
       `;
+      const reveal = row.querySelector('.reveal');
+      reveal.addEventListener('click', () => {
+        const show = reveal.getAttribute('aria-label') === 'Reveal password';
+        reveal.textContent = show ? entry.password : '••••••••••••';
+        reveal.setAttribute('aria-label', show ? 'Hide password' : 'Reveal password');
+      });
       tableBody.appendChild(row);
     });
     
     tableBody.querySelectorAll('.copy-button').forEach(button => {
       button.addEventListener('click', (e) => {
-        const password = e.currentTarget.getAttribute('data-password');
+        const password = history[Number(e.currentTarget.dataset.index)].password;
         navigator.clipboard.writeText(password).then(() => {
           showToast('Password copied to clipboard');
         });
@@ -442,17 +318,17 @@ function loadPasswordFavorites() {
       
       const typeMap = {
         'random': 'Random',
-        'leet': 'Pattern',
+        'leet': 'From text',
         'pin': 'PIN'
       };
       
       row.innerHTML = `
-        <td class="password-cell">${escapeHtml(entry.password)}</td>
+        <td class="password-cell"><button type="button" class="reveal" aria-label="Reveal password">••••••••••••</button></td>
         <td>${formattedDate}</td>
-        <td>${typeMap[entry.type] || entry.type}</td>
-        <td><span class="strength-indicator ${strengthClass}"></span>${entry.strength ? entry.strength.replace('-', ' ') : 'N/A'}</td>
+        <td>${typeMap[entry.type] || 'Other'}</td>
+        <td><span class="strength-indicator ${strengthClass}"></span>${entry.strength ? escapeHtml(entry.strength).replace('-', ' ') : 'N/A'}</td>
         <td class="actions-cell">
-          <button class="action-button copy-button" data-password="${escapeHtml(entry.password)}" title="Copy Password" type="button">
+          <button class="action-button copy-button" data-index="${index}" title="Copy Password" type="button">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -466,12 +342,18 @@ function loadPasswordFavorites() {
           </button>
         </td>
       `;
+      const reveal = row.querySelector('.reveal');
+      reveal.addEventListener('click', () => {
+        const show = reveal.getAttribute('aria-label') === 'Reveal password';
+        reveal.textContent = show ? entry.password : '••••••••••••';
+        reveal.setAttribute('aria-label', show ? 'Hide password' : 'Reveal password');
+      });
       tableBody.appendChild(row);
     });
     
     tableBody.querySelectorAll('.copy-button').forEach(button => {
       button.addEventListener('click', (e) => {
-        const password = e.currentTarget.getAttribute('data-password');
+        const password = favorites[Number(e.currentTarget.dataset.index)].password;
         navigator.clipboard.writeText(password).then(() => {
           showToast('Password copied to clipboard');
         });

@@ -1,258 +1,303 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CyberKeyGen | Extension Settings</title>
-  <link rel="icon" href="../icons/favicon.png" type="image/png" />
-  <link rel="stylesheet" href="../shared/theme.css" />
-  <link rel="stylesheet" href="options.css" />
-</head>
-<body class="dark">
-  <div class="container">
-    <header>
-      <div class="logo">
-        <img id="headerIcon" src="../icons/icon-48.png" data-dark-icon="../icons/icon-48.png" data-light-icon="../icons/icon-48-dark.png" alt="CyberKeyGen" class="brand-logo" width="22" height="22" />
-        <h1>CyberKeyGen</h1>
-      </div>
-      <div class="theme-toggle">
-        <button id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
-          <svg id="darkIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-          <svg id="lightIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-        </button>
-      </div>
-    </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberKeyGen | Extension Settings</title>
+    <link rel="icon" href="../icons/favicon.png" type="image/png" />
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <link rel="stylesheet" href="../shared/extension.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="logo">
+          <img
+            id="headerIcon"
+            src="../icons/icon-48-dark.png"
+            data-dark-icon="../icons/icon-48.png"
+            data-light-icon="../icons/icon-48-dark.png"
+            alt=""
+            class="brand-logo"
+            width="22"
+            height="22"
+          />
+          <h1>CyberKeyGen</h1>
+        </div>
+        <nav aria-label="Settings navigation">
+          <a href="#settings">Settings</a>
+          <a class="nav-label" href="#history">History <span class="count" id="historyCount">0</span></a>
+          <a class="nav-label" href="#saved">Saved <span class="count" id="savedCount">0</span></a>
+        </nav>
+        <div class="theme-toggle">
+          <button id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+            <svg
+              id="darkIcon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <svg
+              id="lightIcon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
 
-    <div class="section">
-      <h2>Default Password Settings</h2>
-      <div class="settings-grid">
-        <!-- Website-Style Dropdown for Default Tab -->
-        <div class="setting">
-          <label id="defaultTabLabel">Default Tab</label>
-          <div class="custom-select-wrapper" id="defaultTabWrapper">
-            <!-- Native select for storage/compatibility -->
-            <select id="defaultTab" class="hidden-select" tabindex="-1" aria-hidden="true">
-              <option value="random">Random Password</option>
-              <option value="pattern">From text / Pattern</option>
-              <option value="pin">PIN</option>
-            </select>
-            <!-- Custom Radix-style trigger -->
-            <button type="button" class="custom-select-trigger" id="defaultTabTrigger" aria-haspopup="listbox" aria-expanded="false">
-              <span class="custom-select-value" id="defaultTabValue">Random Password</span>
-              <svg class="custom-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6"></path>
-              </svg>
-            </button>
-            <!-- Custom floating dropdown menu -->
-            <div class="custom-select-dropdown" id="defaultTabDropdown" role="listbox">
-              <div class="custom-select-option selected" data-value="random" role="option" aria-selected="true">
-                <span>Random Password</span>
-                <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <div class="custom-select-option" data-value="pattern" role="option" aria-selected="false">
-                <span>From text / Pattern</span>
-                <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <div class="custom-select-option" data-value="pin" role="option" aria-selected="false">
-                <span>PIN</span>
-                <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
+      <div class="section" id="settings">
+        <h2>Generator settings</h2>
+        <div class="settings-grid">
+          <!-- Website-Style Dropdown for Default mode -->
+          <div class="setting">
+            <label for="defaultTab">Default mode</label>
+            <div class="select-field">
+              <select id="defaultTab">
+                <option value="random">Random</option>
+                <option value="pattern">From text</option>
+                <option value="pin">PIN</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Website-Style Number Stepper for Password Length -->
+          <div class="setting">
+            <label for="defaultLength">Password length</label>
+            <div class="stepper-input-wrapper">
+              <button
+                type="button"
+                class="stepper-btn stepper-dec"
+                data-target="defaultLength"
+                aria-label="Decrease length"
+              >
+                −
+              </button>
+              <input
+                required
+                type="number"
+                id="defaultLength"
+                min="8"
+                max="128"
+                value="16"
+                class="website-input stepper-input"
+              />
+              <button
+                type="button"
+                class="stepper-btn stepper-inc"
+                data-target="defaultLength"
+                aria-label="Increase length"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Website-Style Number Stepper for PIN Length -->
+          <div class="setting">
+            <label for="defaultPinLength">PIN length</label>
+            <div class="stepper-input-wrapper">
+              <button
+                type="button"
+                class="stepper-btn stepper-dec"
+                data-target="defaultPinLength"
+                aria-label="Decrease PIN length"
+              >
+                −
+              </button>
+              <input
+                required
+                type="number"
+                id="defaultPinLength"
+                min="4"
+                max="12"
+                value="6"
+                class="website-input stepper-input"
+              />
+              <button
+                type="button"
+                class="stepper-btn stepper-inc"
+                data-target="defaultPinLength"
+                aria-label="Increase PIN length"
+              >
+                +
+              </button>
             </div>
           </div>
         </div>
-        
-        <!-- Website-Style Number Stepper for Password Length -->
-        <div class="setting">
-          <label for="defaultLength">Default Password Length</label>
-          <div class="stepper-input-wrapper">
-            <button type="button" class="stepper-btn stepper-dec" data-target="defaultLength" aria-label="Decrease length">−</button>
-            <input type="number" id="defaultLength" min="6" max="128" value="16" class="website-input stepper-input">
-            <button type="button" class="stepper-btn stepper-inc" data-target="defaultLength" aria-label="Increase length">+</button>
+
+        <div class="settings-grid" style="margin-top: 20px">
+          <div class="setting switch">
+            <label for="defaultIncludeLowercase">Lowercase (a-z)</label>
+            <label class="switch-wrapper" for="defaultIncludeLowercase">
+              <input type="checkbox" id="defaultIncludeLowercase" class="switch-input" checked />
+            </label>
+          </div>
+
+          <div class="setting switch">
+            <label for="defaultIncludeUppercase">Uppercase (A-Z)</label>
+            <label class="switch-wrapper" for="defaultIncludeUppercase">
+              <input type="checkbox" id="defaultIncludeUppercase" class="switch-input" checked />
+            </label>
+          </div>
+
+          <div class="setting switch">
+            <label for="defaultIncludeNumbers">Numbers (0-9)</label>
+            <label class="switch-wrapper" for="defaultIncludeNumbers">
+              <input type="checkbox" id="defaultIncludeNumbers" class="switch-input" checked />
+            </label>
+          </div>
+
+          <div class="setting switch">
+            <label for="defaultIncludeSymbols">Symbols (!@#$)</label>
+            <label class="switch-wrapper" for="defaultIncludeSymbols">
+              <input type="checkbox" id="defaultIncludeSymbols" class="switch-input" checked />
+            </label>
+          </div>
+
+          <div class="setting switch">
+            <label for="defaultExcludeAmbiguous">Exclude ambiguous characters</label>
+            <label class="switch-wrapper" for="defaultExcludeAmbiguous">
+              <input type="checkbox" id="defaultExcludeAmbiguous" class="switch-input" />
+            </label>
+          </div>
+
+          <div class="setting switch">
+            <label for="defaultAvoidRepeating">Avoid repeating characters</label>
+            <label class="switch-wrapper" for="defaultAvoidRepeating">
+              <input type="checkbox" id="defaultAvoidRepeating" class="switch-input" />
+            </label>
+          </div>
+
+          <div class="setting switch">
+            <label for="defaultPronounceable">Pronounceable passwords</label>
+            <label class="switch-wrapper" for="defaultPronounceable">
+              <input type="checkbox" id="defaultPronounceable" class="switch-input" />
+            </label>
           </div>
         </div>
-        
-        <!-- Website-Style Number Stepper for PIN Length -->
-        <div class="setting">
-          <label for="defaultPinLength">Default PIN Length</label>
-          <div class="stepper-input-wrapper">
-            <button type="button" class="stepper-btn stepper-dec" data-target="defaultPinLength" aria-label="Decrease PIN length">−</button>
-            <input type="number" id="defaultPinLength" min="4" max="12" value="6" class="website-input stepper-input">
-            <button type="button" class="stepper-btn stepper-inc" data-target="defaultPinLength" aria-label="Increase PIN length">+</button>
-          </div>
-        </div>
       </div>
-      
-      <div class="settings-grid" style="margin-top: 20px;">
-        <div class="setting switch">
-          <label for="defaultIncludeLowercase">Include Lowercase (a-z)</label>
-          <label class="switch-wrapper" for="defaultIncludeLowercase">
-            <input type="checkbox" id="defaultIncludeLowercase" class="switch-input" checked />
-            <span class="switch-track">
-              <span class="switch-thumb"></span>
-            </span>
-          </label>
-        </div>
-        
-        <div class="setting switch">
-          <label for="defaultIncludeUppercase">Include Uppercase (A-Z)</label>
-          <label class="switch-wrapper" for="defaultIncludeUppercase">
-            <input type="checkbox" id="defaultIncludeUppercase" class="switch-input" checked />
-            <span class="switch-track">
-              <span class="switch-thumb"></span>
-            </span>
-          </label>
-        </div>
-        
-        <div class="setting switch">
-          <label for="defaultIncludeNumbers">Include Numbers (0-9)</label>
-          <label class="switch-wrapper" for="defaultIncludeNumbers">
-            <input type="checkbox" id="defaultIncludeNumbers" class="switch-input" checked />
-            <span class="switch-track">
-              <span class="switch-thumb"></span>
-            </span>
-          </label>
-        </div>
-        
-        <div class="setting switch">
-          <label for="defaultIncludeSymbols">Include Symbols (!@#$)</label>
-          <label class="switch-wrapper" for="defaultIncludeSymbols">
-            <input type="checkbox" id="defaultIncludeSymbols" class="switch-input" checked />
-            <span class="switch-track">
-              <span class="switch-thumb"></span>
-            </span>
-          </label>
-        </div>
-        
-        <div class="setting switch">
-          <label for="defaultExcludeAmbiguous">Exclude Ambiguous Characters</label>
-          <label class="switch-wrapper" for="defaultExcludeAmbiguous">
-            <input type="checkbox" id="defaultExcludeAmbiguous" class="switch-input" />
-            <span class="switch-track">
-              <span class="switch-thumb"></span>
-            </span>
-          </label>
-        </div>
-        
-        <div class="setting switch">
-          <label for="defaultAvoidRepeating">Avoid Repeating Characters</label>
-          <label class="switch-wrapper" for="defaultAvoidRepeating">
-            <input type="checkbox" id="defaultAvoidRepeating" class="switch-input" />
-            <span class="switch-track">
-              <span class="switch-thumb"></span>
-            </span>
-          </label>
-        </div>
-        
-        <div class="setting switch">
-          <label for="defaultPronounceable">Generate Pronounceable Passwords</label>
-          <label class="switch-wrapper" for="defaultPronounceable">
-            <input type="checkbox" id="defaultPronounceable" class="switch-input" />
-            <span class="switch-track">
-              <span class="switch-thumb"></span>
-            </span>
-          </label>
-        </div>
-      </div>
-    </div>
 
-    <div class="button-row" style="margin-bottom: 24px;">
-      <button id="resetButton" type="button">Reset to Defaults</button>
-      <button id="saveButton" type="button" class="primary">Save Settings</button>
-    </div>
-
-    <div class="section">
-      <h2>Keyboard Shortcuts</h2>
-      <p style="margin-bottom: 16px; color: hsl(var(--muted-foreground)); font-size: 13px;">
-        Configure keyboard shortcuts for quick password generation. To customize shortcuts, visit 
-        <code>chrome://extensions/shortcuts</code> in your browser.
-      </p>
-      
-      <div class="shortcut-row">
-        <span>Generate and fill a password</span>
-        <span class="shortcut-key">Alt+Shift+G <span style="font-size: 11px; opacity: 0.8;">(Mac: Option+Shift+G)</span></span>
+      <div class="button-row" style="margin-bottom: 24px">
+        <button id="resetButton" type="button">Reset defaults</button>
+        <button id="saveButton" type="button" class="primary">Save settings</button>
       </div>
-      
-      <div class="shortcut-row">
-        <span>Open the password generator popup</span>
-        <span class="shortcut-key">Alt+P <span style="font-size: 11px; opacity: 0.8;">(Mac: Option+P)</span></span>
+
+      <div class="section">
+        <h2>Keyboard shortcuts</h2>
+        <p style="margin-bottom: 16px; color: hsl(var(--muted-foreground)); font-size: 13px">
+          Configure keyboard shortcuts for quick password generation. To customize shortcuts, visit
+          <code>chrome://extensions/shortcuts</code> in your browser.
+        </p>
+
+        <div class="shortcut-row">
+          <span>Generate and fill a password</span>
+          <span class="shortcut-key"
+            >Alt+Shift+G <span style="font-size: 11px; opacity: 0.8">(Mac: Option+Shift+G)</span></span
+          >
+        </div>
+
+        <div class="shortcut-row">
+          <span>Open the password generator popup</span>
+          <span class="shortcut-key"
+            >Alt+P <span style="font-size: 11px; opacity: 0.8">(Mac: Option+P)</span></span
+          >
+        </div>
+      </div>
+
+      <div class="section" id="history">
+        <div
+          style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px"
+        >
+          <h2 style="margin-bottom: 0">Password history</h2>
+          <button id="clearHistory" class="clear-button" type="button">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path
+                d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+              ></path>
+            </svg>
+            Clear history
+          </button>
+        </div>
+
+        <div id="historyTableContainer">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Password</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Strength</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- Dynamic history entries -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section" id="saved">
+        <h2>Saved passwords</h2>
+        <div id="favoritesTableContainer">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Password</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Strength</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="favoritesTableBody">
+              <!-- Dynamic favorites entries -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-copyright">
+        <p>© 2026 CyberKeyGen.</p>
       </div>
     </div>
 
-    <div class="section">
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-        <h2 style="margin-bottom: 0;">Password History</h2>
-        <button id="clearHistory" class="clear-button" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-          </svg>
-          Clear History
-        </button>
-      </div>
-      
-      <div id="historyTableContainer">
-        <table class="history-table">
-          <thead>
-            <tr>
-              <th>Password</th>
-              <th>Date</th>
-              <th>Type</th>
-              <th>Strength</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="historyTableBody">
-            <!-- Dynamic history entries -->
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <div role="status" id="toast" class="toast"></div>
 
-    <div class="section">
-      <h2>Password Favorites</h2>
-      <div id="favoritesTableContainer">
-        <table class="history-table">
-          <thead>
-            <tr>
-              <th>Password</th>
-              <th>Date</th>
-              <th>Type</th>
-              <th>Strength</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="favoritesTableBody">
-            <!-- Dynamic favorites entries -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="footer-copyright">
-      <p>© 2026 CyberKeyGen • Created by <a href="https://karthiklal.in" id="authorLink" class="author-link" target="_blank" rel="noopener noreferrer">KARTHIK LAL</a></p>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
-
-  <script src="options.js"></script>
-</body>
+    <script src="../shared/appearance.js"></script>
+    <script src="options.js"></script>
+  </body>
 </html>

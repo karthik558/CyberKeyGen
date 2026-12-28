@@ -1,5 +1,4 @@
-
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useState, useSyncExternalStore } from "react";
 
 type Theme = "dark" | "light" | "system";
 
@@ -23,64 +22,46 @@ const initialState: ThemeProviderState = {
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+function subscribe(change: () => void) {
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = "system",
   storageKey = "cyberkeygen-ui-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  );
-  const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      const stored = localStorage.getItem(storageKey);
+      if (stored === "light" || stored === "dark" || stored === "system") return stored;
+    } catch {
+      /* Use the default when storage is blocked. */
+    }
+    return defaultTheme;
+  });
+  const systemDark = useSyncExternalStore(subscribe, () => media.matches);
+  const resolvedTheme: "light" | "dark" = theme === "system" ? (systemDark ? "dark" : "light") : theme;
 
-  // Apply the theme class to the document element
-  useEffect(() => {
-    const root = window.document.documentElement;
+  useLayoutEffect(() => {
+    const root = document.documentElement;
     root.classList.remove("light", "dark");
-
-    let resolvedTheme: "light" | "dark";
-    
-    if (theme === "system") {
-      resolvedTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-    } else {
-      resolvedTheme = theme as "light" | "dark";
-    }
-    
     root.classList.add(resolvedTheme);
-    setResolvedTheme(resolvedTheme);
-
-    // Also set data-theme attribute for components that use it
-    root.setAttribute("data-theme", resolvedTheme);
-  }, [theme]);
-
-  // Listen for system theme changes
-  useEffect(() => {
-    if (theme === "system") {
-      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      
-      const handleChange = () => {
-        const root = window.document.documentElement;
-        const systemTheme = mediaQuery.matches ? "dark" : "light";
-        
-        root.classList.remove("light", "dark");
-        root.classList.add(systemTheme);
-        setResolvedTheme(systemTheme);
-        root.setAttribute("data-theme", systemTheme);
-      };
-      
-      mediaQuery.addEventListener("change", handleChange);
-      return () => mediaQuery.removeEventListener("change", handleChange);
-    }
-  }, [theme]);
+    root.dataset.theme = resolvedTheme;
+  }, [resolvedTheme]);
 
   const value = {
     theme,
     resolvedTheme,
     setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme);
+      try {
+        localStorage.setItem(storageKey, theme);
+      } catch {
+        /* Session only */
+      }
       setTheme(theme);
     },
   };
@@ -94,7 +75,6 @@ export function ThemeProvider({
 
 export const useTheme = () => {
   const context = useContext(ThemeProviderContext);
-  if (context === undefined)
-    throw new Error("useTheme must be used within a ThemeProvider");
+  if (context === undefined) throw new Error("useTheme must be used within a ThemeProvider");
   return context;
 };
